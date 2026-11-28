@@ -105,7 +105,7 @@ addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 
 // ── 분류·색 ──
-const COL={m1:0xd2575a,m2:0xc54e52,m3:0xb7464a,m4:0xa83f43,fascia:0xd8cdbd,tendon:0xe8dcc6,bone:0xe9dfc8,lig:0xc6d5dd,capsule:0xb4c7d2,disc:0x9cc2de,nucleus:0x6fa6d4,cart:0xa9c8d8,ins:0x19e6a6,sel:0xffc533,tgt:0xff8a3d};
+const COL={m1:0xb7423b,m2:0xa83a33,m3:0x99332c,m4:0x8a2c25,fascia:0xd8cdbd,tendon:0xe8dcc6,bone:0xe9dfc8,lig:0xc6d5dd,capsule:0xb4c7d2,disc:0x9cc2de,nucleus:0x6fa6d4,cart:0xa9c8d8,ins:0x19e6a6,sel:0xffc533,tgt:0xff8a3d};
 const base=n=>n.replace(/[lr]$/,'');const sideOf=n=>/[a-z\)]l$/.test(n)?'왼쪽':/[a-z\)]r$/.test(n)?'오른쪽':'';
 function catOf(sys,n){const s=n.toLowerCase();
  if(sys==='bone')return /cartilage/.test(s)&&!/costal/.test(s)?'cart':'bone';
@@ -125,12 +125,12 @@ async function loadSys(sys,file,opt={}){
  const u8=new Uint8Array(bin);const mn=meta.min,sz=meta.size;
  let tv=0,ti=0;for(const it of meta.items){tv+=it.v;ti+=it.i}
  const mat=new THREE.MeshStandardMaterial({roughness:sys==='bone'?0.75:0.55,metalness:0,side:THREE.DoubleSide,...(opt.mat||{})});
- if(sys==='muscle')fiberize(mat);const bm=new THREE.BatchedMesh(meta.items.length,tv,ti,mat);bm.perObjectFrustumCulled=true;bm.sortObjects=false;if(opt.order)bm.renderOrder=opt.order;
+ const bm=new THREE.BatchedMesh(meta.items.length,tv,ti,mat);bm.perObjectFrustumCulled=true;bm.sortObjects=false;if(opt.order)bm.renderOrder=opt.order;
  for(const it of meta.items){
   const q=new Uint16Array(it.v*4);MeshoptDecoder.decodeVertexBuffer(new Uint8Array(q.buffer),it.v,8,u8.subarray(it.vo,it.vo+it.vl));
   const ix=new Uint32Array(it.i);MeshoptDecoder.decodeIndexBuffer(new Uint8Array(ix.buffer),it.i,4,u8.subarray(it.io,it.io+it.il));
   const p=new Float32Array(it.v*3);for(let k=0;k<it.v;k++){p[k*3]=mn[0]+q[k*4]/65535*sz[0];p[k*3+1]=mn[1]+q[k*4+1]/65535*sz[1];p[k*3+2]=mn[2]+q[k*4+2]/65535*sz[2]}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));if(sys==='muscle'){const FD=fiberDir(p,catOf(sys,it.n)==='muscle');g.setAttribute('fdir',new THREE.BufferAttribute(FD,3));g.setAttribute('ften',new THREE.BufferAttribute(LASTTEN,1));g.setAttribute('fthk',new THREE.BufferAttribute(LASTTHK,3))}g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
   const gid=bm.addGeometry(g);const inst=bm.addInstance(gid);
   const b=base(it.n);const o={sys,name:it.n,base:b,side:sideOf(it.n),path:it.p||[],inst,bm,box:g.boundingBox.clone()};
   o.cat=sys==='ins'?'ins':catOf(sys,it.n);if(sys==='muscle'&&o.cat==='muscle')o.layer=(M[b]?M[b][1]:2)||1;else if(o.cat==='fascia')o.layer=0;else if(o.cat==='tendon')o.layer=1;
@@ -288,28 +288,5 @@ $('#reset').onclick=()=>{st.hidden.clear();st.only=null;st.level=1;st.sys={muscl
  const f=(P.get('focus')||'').split(',').filter(Boolean);if(f.length){f.forEach(x=>st.targets.add(x));const o=ITEMS.find(x=>st.targets.has(x.base));if(o){const lv=Math.min(...ITEMS.filter(x=>st.targets.has(x.base)&&x.layer).map(x=>x.layer));if(isFinite(lv))st.level=Math.min(st.level,lv);$('#tgt').textContent='🎯 타겟: '+[...new Set(ITEMS.filter(x=>st.targets.has(x.base)).map(ko))].join(', ');$('#tgt').style.display='block';st.sel=null;const tb=new THREE.Box3();ITEMS.filter(x=>st.targets.has(x.base)).forEach(x=>tb.union(x.box));const tc=tb.getCenter(new THREE.Vector3());const fz=tb.getSize(new THREE.Vector3()).length();const bk=ITEMS.some(x=>st.targets.has(x.base)&&/dorsi|trapez|rhomb|glute|hamstr|biceps_femoris|semiten|semimem|gastro|soleus|erector|longiss|iliocost|multifid|infrasp|teres|triceps|deltoid_muscle$/i.test(x.base));cam.position.set(tc.x,tc.y,tc.z+Math.max(170,fz*2.4)*(bk?-frontSign:frontSign));ctl.target.copy(tc);ctl.update()}}
  apply();$('#load').remove();
  }catch(e){$('#lt').textContent='불러오지 못했어요: '+e.message;console.error(e)}})();
-// ── 드로잉 윤곽선: 법선·깊이 경계를 펜 선으로 ──
-const dpr=Math.min(devicePixelRatio,2);let RW=0,RH=0;
-const rtC=new THREE.WebGLRenderTarget(1,1,{samples:4,type:THREE.HalfFloatType});
-const rtN=new THREE.WebGLRenderTarget(1,1,{samples:0});rtN.depthTexture=new THREE.DepthTexture(1,1);rtN.depthTexture.type=THREE.UnsignedIntType;
-const nMat=new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
-const qMat=new THREE.ShaderMaterial({uniforms:{tC:{value:rtC.texture},tN:{value:rtN.texture},tD:{value:rtN.depthTexture},px:{value:new THREE.Vector2()},cn:{value:1},cf:{value:2000},ink:{value:new THREE.Color(0x3a1414)},bg:{value:new THREE.Color()}},
- vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
- fragmentShader:`uniform sampler2D tC,tN,tD;uniform vec2 px;uniform float cn,cf;uniform vec3 ink;varying vec2 vUv;
- float lz(vec2 u){float d=texture2D(tD,u).x;float z=d*2.0-1.0;return 2.0*cn*cf/(cf+cn-z*(cf-cn));}
- vec3 nn(vec2 u){return texture2D(tN,u).xyz*2.0-1.0;}
- void main(){vec4 c=texture2D(tC,vUv);float d0=lz(vUv);vec3 n0=nn(vUv);float e=0.0;
-  for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0.0):i==1?vec2(-px.x,0.0):i==2?vec2(0.0,px.y):vec2(0.0,-px.y);
-   float d=lz(vUv+o);vec3 n=nn(vUv+o);float dd=abs(d-d0)/min(d,d0);float nd=1.0-dot(n,n0);
-   e=max(e,max(smoothstep(0.018,0.05,dd),smoothstep(0.22,0.6,nd)));}
-  gl_FragColor=vec4(mix(c.rgb,ink*0.25,e*0.85),1.0);
-  #include <colorspace_fragment>
- }`,depthTest:false,depthWrite:false});
-const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),qMat);const qScene=new THREE.Scene();qScene.add(quad);const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-function sizeRT(){const w=Math.floor(innerWidth*dpr),h=Math.floor(innerHeight*dpr);if(w===RW&&h===RH)return;RW=w;RH=h;rtC.setSize(w,h);rtN.setSize(w,h);rtN.depthTexture.image.width=w;rtN.depthTexture.image.height=h;qMat.uniforms.px.value.set(1/w*Math.max(1,dpr*0.75),1/h*Math.max(1,dpr*0.75))}
-(function loop(){requestAnimationFrame(loop);ctl.update();sizeRT();qMat.uniforms.cn.value=cam.near;qMat.uniforms.cf.value=cam.far;
- R.setRenderTarget(rtC);R.render(scene,cam);
- const bgc=scene.background;scene.background=null;scene.overrideMaterial=nMat;const hidIns=BM.ins&&BM.ins.visible;if(BM.ins)BM.ins.visible=false;R.setRenderTarget(rtN);R.setClearColor(0x8080ff,1);R.clear();R.render(scene,cam);scene.overrideMaterial=null;scene.background=bgc;if(BM.ins)BM.ins.visible=hidIns;
- R.setRenderTarget(null);R.render(qScene,qCam);
- if(BM.ins&&st.ins){R.autoClear=false;R.clearDepth();const v=[];scene.children.forEach(o=>{if(o!==BM.ins&&o.isBatchedMesh){v.push([o,o.visible]);o.visible=false}});const b2=scene.background;scene.background=null;R.render(scene,cam);scene.background=b2;v.forEach(([o,x])=>o.visible=x);R.autoClear=true}})();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();
 </script></body></html>
