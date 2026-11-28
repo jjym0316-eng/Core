@@ -125,20 +125,20 @@ async function loadSys(sys,file,opt={}){
  const u8=new Uint8Array(bin);const mn=meta.min,sz=meta.size;
  let tv=0,ti=0;for(const it of meta.items){tv+=it.v;ti+=it.i}
  const mat=new THREE.MeshStandardMaterial({roughness:sys==='bone'?0.75:0.55,metalness:0,side:THREE.DoubleSide,...(opt.mat||{})});
- const bm=new THREE.BatchedMesh(meta.items.length,tv,ti,mat);bm.perObjectFrustumCulled=true;bm.sortObjects=false;if(opt.order)bm.renderOrder=opt.order;
+ if(sys==='muscle')fiberize(mat);const bm=new THREE.BatchedMesh(meta.items.length,tv,ti,mat);bm.perObjectFrustumCulled=true;bm.sortObjects=false;if(opt.order)bm.renderOrder=opt.order;
  for(const it of meta.items){
   const q=new Uint16Array(it.v*4);MeshoptDecoder.decodeVertexBuffer(new Uint8Array(q.buffer),it.v,8,u8.subarray(it.vo,it.vo+it.vl));
   const ix=new Uint32Array(it.i);MeshoptDecoder.decodeIndexBuffer(new Uint8Array(ix.buffer),it.i,4,u8.subarray(it.io,it.io+it.il));
   const p=new Float32Array(it.v*3);for(let k=0;k<it.v;k++){p[k*3]=mn[0]+q[k*4]/65535*sz[0];p[k*3+1]=mn[1]+q[k*4+1]/65535*sz[1];p[k*3+2]=mn[2]+q[k*4+2]/65535*sz[2]}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));if(sys==='muscle'){g.setAttribute('fdir',new THREE.BufferAttribute(fiberDir(p,catOf(sys,it.n)==='muscle'),3));g.setAttribute('fthk',new THREE.BufferAttribute(LASTTHK,3));g.setAttribute('fcen',new THREE.BufferAttribute(LASTCEN,4))}g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
   const gid=bm.addGeometry(g);const inst=bm.addInstance(gid);
   const b=base(it.n);const o={sys,name:it.n,base:b,side:sideOf(it.n),path:it.p||[],inst,bm,box:g.boundingBox.clone()};
   o.cat=sys==='ins'?'ins':catOf(sys,it.n);if(sys==='muscle'&&o.cat==='muscle')o.layer=(M[b]?M[b][1]:2)||1;else if(o.cat==='fascia')o.layer=0;else if(o.cat==='tendon')o.layer=1;
   o.idx=ITEMS.length;ITEMS.push(o);bm['_'+inst]=o}
  BM[sys]=bm;scene.add(bm);return bm}
 // 근섬유 방향: 근육의 긴 축(PCA) + 힘줄 쪽으로 모이는 부채꼴 보정
-let LASTTEN=null,LASTTHK=null;
-function fiberDir(p,on){const n=p.length/3,out=new Float32Array(p.length);LASTTEN=new Float32Array(n);LASTTHK=new Float32Array(n*3);if(!on||n<8)return out;
+let LASTTEN=null,LASTTHK=null,LASTCEN=null;
+function fiberDir(p,on){const n=p.length/3,out=new Float32Array(p.length);LASTTEN=new Float32Array(n);LASTTHK=new Float32Array(n*3);LASTCEN=new Float32Array(n*4);if(!on||n<8)return out;
  let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){cx+=p[i*3];cy+=p[i*3+1];cz+=p[i*3+2]}cx/=n;cy/=n;cz/=n;
  let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;for(let i=0;i<n;i++){const x=p[i*3]-cx,y=p[i*3+1]-cy,z=p[i*3+2]-cz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z}
  let v=[0.3,1,0.2];for(let k=0;k<30;k++){const a=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]];const l=Math.hypot(...a)||1;v=a.map(t=>t/l)}
@@ -146,39 +146,45 @@ function fiberDir(p,on){const n=p.length/3,out=new Float32Array(p.length);LASTTE
  const D=(i,j)=>[[xx,xy,xz],[xy,yy,yz],[xz,yz,zz]][i][j]-l1*v[i]*v[j];let u=Math.abs(v[1])<0.9?[0,1,0]:[1,0,0];
  for(let k=0;k<30;k++){const a=[0,1,2].map(i=>D(i,0)*u[0]+D(i,1)*u[1]+D(i,2)*u[2]);const l=Math.hypot(...a)||1;u=a.map(t=>t/l)}
  const e3=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]];const e3l=Math.hypot(...e3)||1;e3[0]/=e3l;e3[1]/=e3l;e3[2]/=e3l;
- const Q=w=>xx*w[0]*w[0]+yy*w[1]*w[1]+zz*w[2]*w[2]+2*(xy*w[0]*w[1]+xz*w[0]*w[2]+yz*w[1]*w[2]);const keep=Math.min(1,Math.max(0,(Math.sqrt(Q(e3)/Math.max(1e-6,Q(u)))-0.3)/0.4));
+ const Q=w=>xx*w[0]*w[0]+yy*w[1]*w[1]+zz*w[2]*w[2]+2*(xy*w[0]*w[1]+xz*w[0]*w[2]+yz*w[1]*w[2]);const keep=Math.min(1,Math.max(0,(Math.sqrt(Q(e3)/Math.max(1e-6,Q(u)))-0.6)/0.3));
  let mn=1e9,mx=-1e9;const pr=new Float32Array(n);for(let i=0;i<n;i++){pr[i]=(p[i*3]-cx)*v[0]+(p[i*3+1]-cy)*v[1]+(p[i*3+2]-cz)*v[2];mn=Math.min(mn,pr[i]);mx=Math.max(mx,pr[i])}
  const len=mx-mn||1;const end=s=>{let ax=0,ay=0,az=0,c=0;for(let i=0;i<n;i++)if(s?pr[i]>mx-len*.12:pr[i]<mn+len*.12){ax+=p[i*3];ay+=p[i*3+1];az+=p[i*3+2];c++}ax/=c;ay/=c;az/=c;let sp=0;for(let i=0;i<n;i++)if(s?pr[i]>mx-len*.12:pr[i]<mn+len*.12)sp+=Math.hypot(p[i*3]-ax,p[i*3+1]-ay,p[i*3+2]-az);return [ax,ay,az,sp/c]};
  const A=end(0),B=end(1);const C=A[3]<B[3]?A:B;const wide=Math.max(A[3],B[3])/Math.max(1e-3,Math.min(A[3],B[3]));const fan=wide>1.8?Math.min(1,(wide-1.8)/2):0;
  const cEnd=C===A?0:1;for(let i=0;i<n;i++){const t=(pr[i]-mn)/len;const e0=t,e1=1-t;const tc=1-Math.min(1,Math.max(0,(e0-0.015)/0.13)),tw=1-Math.min(1,Math.max(0,(e1-0.015)/0.13));const nc=cEnd===0?tc:tw,wd=cEnd===0?tw:tc;LASTTEN[i]=Math.min(1,nc*0.95+wd*(0.35+0.4*(1-fan)))*(len>6?1:0.3)}
  for(let i=0;i<n;i++){let dx=p[i*3]-C[0],dy=p[i*3+1]-C[1],dz=p[i*3+2]-C[2];const d=Math.hypot(dx,dy,dz)||1;dx/=d;dy/=d;dz/=d;if(dx*v[0]+dy*v[1]+dz*v[2]<0){dx=-dx;dy=-dy;dz=-dz}
   const w=fan*Math.min(1,d/(len*.35));let fx=v[0]*(1-w)+dx*w,fy=v[1]*(1-w)+dy*w,fz=v[2]*(1-w)+dz*w;const pj=fx*e3[0]+fy*e3[1]+fz*e3[2];fx-=pj*e3[0];fy-=pj*e3[1];fz-=pj*e3[2];const l=Math.hypot(fx,fy,fz)||1;out[i*3]=fx/l;out[i*3+1]=fy/l;out[i*3+2]=fz/l;LASTTHK[i*3]=e3[0]*(0.05+keep);LASTTHK[i*3+1]=e3[1]*(0.05+keep);LASTTHK[i*3+2]=e3[2]*(0.05+keep)}
+ {const pj=v[0]*e3[0]+v[1]*e3[1]+v[2]*e3[2];let ax=[v[0]-pj*e3[0],v[1]-pj*e3[1],v[2]-pj*e3[2]];const al=Math.hypot(...ax)||1;ax=ax.map(t=>t/al);const rr=Math.sqrt((Q(u)+Q(e3))/n)*1.3;const R0=keep>0.5?-Math.max(0.5,rr):len*0.55;const CC=keep>0.5?[cx,cy,cz]:C;for(let i=0;i<n;i++){out[i*3]=ax[0];out[i*3+1]=ax[1];out[i*3+2]=ax[2];LASTCEN[i*4]=CC[0];LASTCEN[i*4+1]=CC[1];LASTCEN[i*4+2]=CC[2];LASTCEN[i*4+3]=R0}}
  return out}
 function fiberize(mat){mat.onBeforeCompile=sh=>{
- sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 fdir;attribute float ften;attribute vec3 fthk;varying vec3 vTk;varying vec3 vFd;varying vec3 vOp;varying vec3 vNo;varying float vTen;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFd=fdir;vOp=position;vNo=normal;vTen=ften;vTk=fthk;');
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 fdir;attribute vec3 fthk;attribute vec4 fcen;varying vec3 vFd;varying vec3 vOp;varying vec3 vTk;varying vec4 vCe;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFd=fdir;vOp=position;vTk=fthk;vCe=fcen;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vFd;varying vec3 vOp;varying vec3 vNo;varying float vTen;varying vec3 vTk;
+varying vec3 vFd;varying vec3 vOp;varying vec3 vTk;varying vec4 vCe;
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-// 근섬유 방향을 따라 가는 가는 줄(결). 결을 가로지르는 좌표 s로 주기적인 홈을 만든다.
-float FBF=0.5,FST=0.5,FHL=0.0,FHL2=0.0;
-float pen(float s,float sp){float t=s/sp;float w=fwidth(t);float l=abs(fract(t)-0.5)*2.0;float k=1.0-smoothstep(0.0,0.22+w*1.2,l);return k*(1.0-smoothstep(0.18,0.45,w));}
-float stripe(float s,float sp){float t=s/sp;float w=fwidth(t);float l=abs(fract(t)-0.5)*2.0;float g=smoothstep(0.0,0.6,l);return mix(g,0.55,smoothstep(0.15,0.5,w));}
-float fib(){float L=length(vFd);if(L<0.5)return -1.0;vec3 d=vFd/L;vec3 n=normalize(vNo);
+// 홈 모양: 결 사이가 깊게 파인 프로파일과 그 기울기(해석적으로 계산해 계단 잡티 없음)
+vec2 groove(float s,float sp,float pw){float t=s/sp;float ph=6.2831853*t;float c=0.5+0.5*cos(ph);float h=-pow(c,pw);float dh=pw*pow(max(c,1e-4),pw-1.0)*0.5*sin(ph)*6.2831853/sp;float fw=fwidth(t);float k=1.0-smoothstep(0.18,0.5,fw);return vec2(h,dh)*k;}
+float GRV=0.0;
+vec3 fibN(vec3 n){float L=length(vFd);if(L<0.5)return n;vec3 d=vFd/L;
  float kp=clamp(length(vTk)-0.05,0.0,1.0);vec3 e3=length(vTk)>1e-4?normalize(vTk):vec3(0,0,1);vec3 t1=cross(d,e3);if(length(t1)<0.1)t1=cross(d,vec3(0,1,0));t1=normalize(t1);vec3 t2=cross(d,t1);
- float a=dot(vOp,d);float s1=dot(vOp,t1),s2=dot(vOp,t2);float w1=pow(1.0-abs(dot(t1,n)),4.0)+0.002,w2=(pow(1.0-abs(dot(t2,n)),4.0)+0.0005)*kp;
- float wp=(vn(vec3(a*0.1,0.0,0.0)+vOp*0.05)-0.5)*0.45;float sp=0.55+0.12*vn(vOp*0.15);
- float fasc=(w1*stripe(s1+wp,sp)+w2*stripe(s2+wp,sp))/(w1+w2);
- FBF=(w1*stripe(s1+wp*0.3+0.07,0.17)+w2*stripe(s2+wp*0.3+0.07,0.17))/(w1+w2);FHL=(w1*pen(s1+wp*0.3+0.07,0.21)+w2*pen(s2+wp*0.3+0.07,0.21))/(w1+w2);FHL2=(w1*pen(s1+wp+0.31,0.6)+w2*pen(s2+wp+0.31,0.6))/(w1+w2);
- FST=vn(vec3(s1*1.4,s2*1.4,a*0.08));
- return fasc;}
-vec3 bumpN(vec3 sp,vec3 n,float h,float s){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec2 dh=vec2(dFdx(h),dFdy(h))*s;vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`)
- .replace('#include <color_fragment>','#include <color_fragment>\nfloat FB=fib();if(FB>=0.0){vec3 bs=diffuseColor.rgb;vec3 c=bs*(0.9+0.14*FB)*(0.95+0.08*FST);float tn=clamp(vTen,0.0,1.0);vec3 tc=vec3(0.96,0.92,0.86);c=mix(c,tc,smoothstep(0.3,0.85,tn));diffuseColor.rgb=c;}')
- .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n')
- .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(FB>=0.0){float Lm=dot(gl_FragColor.rgb,vec3(0.299,0.587,0.114));float sh=1.0-smoothstep(0.06,0.42,Lm);float tn2=1.0-smoothstep(0.3,0.8,vTen);float ink=(FHL2*0.5+FHL*(0.28+0.6*sh))*tn2;gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(0.42,0.2,0.2),clamp(ink,0.0,0.85));}')
- .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(FB>=0.0)roughnessFactor=0.72;');};
- mat.customProgramCacheKey=()=>'draw1';return mat}
+ float a=dot(vOp,d);float s1=dot(vOp,t1),s2=dot(vOp,t2);
+ vec3 nn=normalize((inverse(viewMatrix)*vec4(n,0.0)).xyz);
+ float w1=pow(1.0-abs(dot(t1,nn)),3.0)+0.002,w2=(pow(1.0-abs(dot(t2,nn)),3.0)+0.0005)*kp;float ws=w1+w2;w1/=ws;w2/=ws;
+ float wp=(vn(vec3(a*0.09,0.0,0.0)+vOp*0.05)-0.5)*0.5;float sp=0.5+0.14*vn(vOp*0.15);
+ if(vCe.w<0.0){float Rr=-vCe.w;vec3 q=vOp-vCe.xyz;q-=d*dot(q,d);float r2=max(dot(q,q),0.05);vec3 b1=normalize(cross(d,abs(d.y)<0.8?vec3(0,1,0):vec3(1,0,0)));vec3 b2=cross(d,b1);
+  float th=atan(dot(q,b2),dot(q,b1));float N1=max(3.0,floor(6.2831853*Rr/0.5+0.5)),N2=max(6.0,floor(6.2831853*Rr/0.16+0.5));vec3 gA=cross(d,q)/r2;
+  float wq=(vn(vec3(a*0.09,0.0,0.0)+vOp*0.05)-0.5)*0.35;vec2 gg=groove(th/6.2831853*N1+wq,1.0,3.0),ff=groove(th/6.2831853*N2+wq*0.3+0.05,1.0,2.0);
+  vec3 gr=gA*(0.075*0.5*gg.y*N1/6.2831853+0.022*0.16*ff.y*N2/6.2831853);GRV=-(gg.x+0.35*ff.x);gr-=nn*dot(gr,nn);vec3 nw=normalize(nn-gr);return normalize((viewMatrix*vec4(nw,0.0)).xyz);}
+ if(vCe.w>0.0){vec3 q=vOp-vCe.xyz;q-=e3*dot(q,e3);float r2=max(dot(q,q),1.0);vec3 b1=normalize(cross(e3,vec3(0.37,0.81,0.45)));vec3 b2=cross(e3,b1);
+  float th=atan(dot(q,b2),dot(q,b1));float sA=th*vCe.w;vec3 gA=vCe.w*cross(e3,q)/r2;float wq=(vn(vec3(sqrt(r2)*0.08,0.0,0.0)+vOp*0.05)-0.5)*0.5;
+  vec2 gg=groove(sA+wq,sp,3.0),ff=groove(sA+wq*0.3+0.05,0.16,2.0);vec3 gr=gA*(0.075*gg.y+0.022*ff.y);GRV=-(gg.x+0.35*ff.x);gr-=nn*dot(gr,nn);vec3 nw=normalize(nn-gr);return normalize((viewMatrix*vec4(nw,0.0)).xyz);}
+ vec2 g1=groove(s1+wp,sp,3.0),g2=groove(s2+wp,sp,3.0);vec2 f1=groove(s1+wp*0.3+0.05,0.16,2.0),f2=groove(s2+wp*0.3+0.05,0.16,2.0);
+ float A=0.075,B=0.022;
+ vec3 gr=t1*w1*(A*g1.y+B*f1.y)+t2*w2*(A*g2.y+B*f2.y);
+ GRV=-(w1*(g1.x+0.35*f1.x)+w2*(g2.x+0.35*f2.x));
+ gr-=nn*dot(gr,nn);vec3 nw=normalize(nn-gr);return normalize((viewMatrix*vec4(nw,0.0)).xyz);}`)
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=fibN(normal);diffuseColor.rgb*=1.0-0.28*clamp(GRV,0.0,1.0);');};
+ mat.customProgramCacheKey=()=>'groove4';return mat}
 function baseColor(o){if(o.cat==='muscle')return COL['m'+Math.min(4,Math.max(1,o.layer))];return COL[o.cat]||COL.lig}
 
 // ── 상태 ──
