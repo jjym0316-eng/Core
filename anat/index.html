@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div class="bar top"><div class="sbox"><span>🔍</span><input id="q" placeholder="근육·뼈·인대 검색 (예: 광배근, ACL)" enterkeyhint="search" autocomplete="off"></div><button class="pill" id="reset">처음으로</button></div>
 <div id="res"></div>
 <div id="tgt"></div>
-<div class="side"><button class="pill" data-v="front">앞</button><button class="pill" data-v="back">뒤</button><button class="pill" data-v="left">왼쪽</button><button class="pill" data-v="right">오른쪽</button><button class="pill" id="spin">회전</button></div>
+<div class="side"><button class="pill" data-v="front">앞</button><button class="pill" data-v="back">뒤</button><button class="pill" data-v="left">왼쪽</button><button class="pill" data-v="right">오른쪽</button><button class="pill" id="spin">회전</button><button class="pill" id="panb">✋ 이동</button></div>
 <div class="left"><button class="pill" data-r="all">전신</button><button class="pill" data-r="head">머리·목</button><button class="pill" data-r="upper">상체</button><button class="pill" data-r="arm">팔</button><button class="pill" data-r="lower">하체</button><button class="pill" data-r="foot">발</button></div>
 <div id="cr">3D 모델: Z-Anatomy (CC BY-SA 4.0) · BodyParts3D © DBCLS</div>
 <div class="bar bot">
@@ -88,21 +88,24 @@ const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(0.4,0.6,1);c
 const rim=new THREE.DirectionalLight(0xbfd0ff,0.5);rim.position.set(-1,0.2,-0.6);cam.add(rim);scene.add(cam);
 const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=0.12;ctl.rotateSpeed=0.8;ctl.zoomSpeed=1.1;ctl.minDistance=12;ctl.maxDistance=520;ctl.screenSpacePanning=true;
 ctl.touches={ONE:null,TWO:THREE.TOUCH.DOLLY_PAN};ctl.mouseButtons={LEFT:null,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};ctl.enableRotate=false;
-const ptrs=new Map();let drag=null;const YMIN=-5,YMAX=185;
+const PAN={on:false};const pxK=()=>cam.position.distanceTo(ctl.target)*2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))/innerHeight;const ptrs=new Map();let drag=null;const YMIN=-5,YMAX=185;
 cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=ptrs.size===1?{x:e.clientX,y:e.clientY,ax:null}:null});
 addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size!==1||!drag)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(tw.on)return;
+ if(PAN.on){const k=pxK();const rt=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0);rt.y=0;rt.normalize();
+  const mv=rt.multiplyScalar(-dx*k);mv.y=dy*k;const nt=ctl.target.clone().add(mv);nt.x=THREE.MathUtils.clamp(nt.x,-90,90);nt.z=THREE.MathUtils.clamp(nt.z,-90,90);nt.y=THREE.MathUtils.clamp(nt.y,YMIN,YMAX);
+  const d=nt.sub(ctl.target);ctl.target.add(d);cam.position.add(d);return}
  // 좌우: 몸을 빙글 돌리기
  const off=cam.position.clone().sub(ctl.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),-dx*0.0085);
  // 위아래: 확대했을 때 몸을 따라 위아래로 이동 (멀리 있을 땐 살짝 기울이기)
- const dist=off.length();const ty=THREE.MathUtils.clamp(ctl.target.y+dy*dist*0.0021,YMIN,YMAX);const my=ty-ctl.target.y;ctl.target.y=ty;
+ const dist=off.length();const ty=THREE.MathUtils.clamp(ctl.target.y+dy*pxK(),YMIN,YMAX);const my=ty-ctl.target.y;ctl.target.y=ty;
  cam.position.copy(ctl.target).add(off);cam.position.y+=0;if(Math.abs(my)<1e-6&&dist>200){}});
 const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size!==1)drag=null;else{const p=[...ptrs.values()][0];drag={x:p.x,y:p.y}}};
 addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 
 // ── 분류·색 ──
-const COL={m1:0xb7423b,m2:0xa83a33,m3:0x99332c,m4:0x8a2c25,fascia:0xd8cdbd,tendon:0xe8dcc6,bone:0xe9dfc8,lig:0xc6d5dd,capsule:0xb4c7d2,disc:0x9cc2de,nucleus:0x6fa6d4,cart:0xa9c8d8,ins:0x19e6a6,sel:0xffc533,tgt:0xff8a3d};
+const COL={m1:0xd65a55,m2:0xcb514d,m3:0xbd4945,m4:0xae413d,fascia:0xd8cdbd,tendon:0xe8dcc6,bone:0xe9dfc8,lig:0xc6d5dd,capsule:0xb4c7d2,disc:0x9cc2de,nucleus:0x6fa6d4,cart:0xa9c8d8,ins:0x19e6a6,sel:0xffc533,tgt:0xff8a3d};
 const base=n=>n.replace(/[lr]$/,'');const sideOf=n=>/[a-z\)]l$/.test(n)?'왼쪽':/[a-z\)]r$/.test(n)?'오른쪽':'';
 function catOf(sys,n){const s=n.toLowerCase();
  if(sys==='bone')return /cartilage/.test(s)&&!/costal/.test(s)?'cart':'bone';
@@ -145,21 +148,26 @@ function fiberDir(p,on){const n=p.length/3,out=new Float32Array(p.length);if(!on
   const w=fan*Math.min(1,d/(len*.35));let fx=v[0]*(1-w)+dx*w,fy=v[1]*(1-w)+dy*w,fz=v[2]*(1-w)+dz*w;const l=Math.hypot(fx,fy,fz)||1;out[i*3]=fx/l;out[i*3+1]=fy/l;out[i*3+2]=fz/l}
  return out}
 function fiberize(mat){mat.onBeforeCompile=sh=>{
- sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 fdir;varying vec3 vFd;varying vec3 vOp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFd=fdir;vOp=position;');
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 fdir;varying vec3 vFd;varying vec3 vOp;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFd=fdir;vOp=position;vNo=normal;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vFd;varying vec3 vOp;
+varying vec3 vFd;varying vec3 vOp;varying vec3 vNo;
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fib(){float L=length(vFd);if(L<0.5)return -1.0;vec3 d=vFd/L;float a=dot(vOp,d);vec3 q=vOp-d*a;
- float fw=length(fwidth(vOp));float w2=1.0-smoothstep(0.08,0.22,fw*3.6),w3=1.0-smoothstep(0.08,0.22,fw*9.0);
- float f=0.50*vn(q*2.0+vec3(a*0.015))+0.32*w2*vn(q*5.0+vec3(a*0.04)+7.1)+0.18*w3*vn(q*11.0+vec3(a*0.09)+3.3)+0.5*(0.30*(1.0-w2)+0.15*(1.0-w3));
- float bund=vn(q*0.7+vec3(a*0.006)+11.0);float amt=1.0-smoothstep(0.25,0.6,fw*1.35);return mix(0.6,clamp(f*0.85+bund*0.25,0.0,1.0),amt);}
+// 근섬유 방향을 따라 가는 가는 줄(결). 결을 가로지르는 좌표 s로 주기적인 홈을 만든다.
+float FBF=0.5;
+float stripe(float s,float sp){float t=s/sp;float w=fwidth(t);float l=abs(fract(t)-0.5)*2.0;float g=smoothstep(0.0,0.55,l);return mix(g,0.5,smoothstep(0.12,0.4,w));}
+float fib(){float L=length(vFd);if(L<0.5)return -1.0;vec3 d=vFd/L;vec3 n=normalize(vNo);vec3 t=cross(d,n);float tl=length(t);if(tl<0.15)return 0.6;t/=tl;
+ float a=dot(vOp,d);float s=dot(vOp,t);
+ float warp=(vn(vec3(a*0.18,s*0.6,0.0)+vOp*0.05)-0.5)*0.35;
+ float fine=stripe(s+warp*0.25,0.16);
+ float fasc=stripe(s+warp,0.62+0.12*vn(vOp*0.2));
+ FBF=fine;return clamp(0.25+0.75*fasc,0.0,1.0);}
 vec3 bumpN(vec3 sp,vec3 n,float h,float s){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec2 dh=vec2(dFdx(h),dFdy(h))*s;vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`)
- .replace('#include <color_fragment>','#include <color_fragment>\nfloat FB=fib();if(FB>=0.0){diffuseColor.rgb*=0.70+0.42*FB;diffuseColor.rgb+=vec3(0.035,0.0,0.0)*smoothstep(0.75,1.0,FB);}')
- .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(FB>=0.0)normal=bumpN(-vViewPosition,normal,FB,0.9);')
- .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(FB>=0.0)roughnessFactor=0.42+0.25*(1.0-FB);');};
- mat.customProgramCacheKey=()=>'fiber1';return mat}
+ .replace('#include <color_fragment>','#include <color_fragment>\nfloat FB=fib();if(FB>=0.0){diffuseColor.rgb*=(0.8+0.26*FB)*(0.9+0.15*FBF);diffuseColor.rgb+=vec3(0.03,0.012,0.012)*smoothstep(0.8,1.0,FB);}')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n')
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(FB>=0.0)roughnessFactor=0.38+0.22*(1.0-FB);');};
+ mat.customProgramCacheKey=()=>'fiber5';return mat}
 function baseColor(o){if(o.cat==='muscle')return COL['m'+Math.min(4,Math.max(1,o.layer))];return COL[o.cat]||COL.lig}
 
 // ── 상태 ──
@@ -190,6 +198,7 @@ const VIEWS={front:[0,0,1],back:[0,0,-1],left:[1,0,0],right:[-1,0,0]};
 const REG={all:[0,88,0,300],head:[0,155,0,70],upper:[0,125,0,130],arm:[-38,110,0,110],lower:[0,48,0,150],foot:[0,8,5,60]};
 $$('[data-v]').forEach(b=>b.onclick=()=>{const v=VIEWS[b.dataset.v];fly(ctl.target.clone(),cam.position.distanceTo(ctl.target),new THREE.Vector3(v[0]*leftSign,v[1],v[2]*frontSign))});
 $$('[data-r]').forEach(b=>b.onclick=()=>{const r=REG[b.dataset.r];const d=cam.position.clone().sub(ctl.target);d.y=0;if(d.lengthSq()<1)d.set(0,0,frontSign);fly(new THREE.Vector3(r[0],r[1],r[2]),r[3],d.normalize().add(new THREE.Vector3(0,0.08,0)))});
+$('#panb').onclick=()=>{PAN.on=!PAN.on;$('#panb').classList.toggle('on',PAN.on);toast(PAN.on?'한 손가락으로 상하좌우 이동':'한 손가락으로 돌리기·위아래 이동')};
 $('#spin').onclick=()=>{st.spin=!st.spin;ctl.autoRotate=st.spin;ctl.autoRotateSpeed=2.2;$('#spin').classList.toggle('on',st.spin)};
 
 // ── 선택·정보 ──
