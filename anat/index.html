@@ -105,7 +105,7 @@ addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 
 // ── 분류·색 ──
-const COL={m1:0xcc3e42,m2:0xc0383c,m3:0xb33236,m4:0xa52d31,fascia:0xd8cdbd,tendon:0xe8dcc6,bone:0xe9dfc8,lig:0xc6d5dd,capsule:0xb4c7d2,disc:0x9cc2de,nucleus:0x6fa6d4,cart:0xa9c8d8,ins:0x19e6a6,sel:0xffc533,tgt:0xff8a3d};
+const COL={m1:0xd2575a,m2:0xc54e52,m3:0xb7464a,m4:0xa83f43,fascia:0xd8cdbd,tendon:0xe8dcc6,bone:0xe9dfc8,lig:0xc6d5dd,capsule:0xb4c7d2,disc:0x9cc2de,nucleus:0x6fa6d4,cart:0xa9c8d8,ins:0x19e6a6,sel:0xffc533,tgt:0xff8a3d};
 const base=n=>n.replace(/[lr]$/,'');const sideOf=n=>/[a-z\)]l$/.test(n)?'왼쪽':/[a-z\)]r$/.test(n)?'오른쪽':'';
 function catOf(sys,n){const s=n.toLowerCase();
  if(sys==='bone')return /cartilage/.test(s)&&!/costal/.test(s)?'cart':'bone';
@@ -162,21 +162,23 @@ float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 // 근섬유 방향을 따라 가는 가는 줄(결). 결을 가로지르는 좌표 s로 주기적인 홈을 만든다.
-float FBF=0.5,FST=0.5;
+float FBF=0.5,FST=0.5,FHL=0.0,FHL2=0.0;
+float pen(float s,float sp){float t=s/sp;float w=fwidth(t);float l=abs(fract(t)-0.5)*2.0;float k=1.0-smoothstep(0.0,0.22+w*1.2,l);return k*(1.0-smoothstep(0.18,0.45,w));}
 float stripe(float s,float sp){float t=s/sp;float w=fwidth(t);float l=abs(fract(t)-0.5)*2.0;float g=smoothstep(0.0,0.6,l);return mix(g,0.55,smoothstep(0.15,0.5,w));}
 float fib(){float L=length(vFd);if(L<0.5)return -1.0;vec3 d=vFd/L;vec3 n=normalize(vNo);
  float kp=clamp(length(vTk)-0.05,0.0,1.0);vec3 e3=length(vTk)>1e-4?normalize(vTk):vec3(0,0,1);vec3 t1=cross(d,e3);if(length(t1)<0.1)t1=cross(d,vec3(0,1,0));t1=normalize(t1);vec3 t2=cross(d,t1);
  float a=dot(vOp,d);float s1=dot(vOp,t1),s2=dot(vOp,t2);float w1=pow(1.0-abs(dot(t1,n)),4.0)+0.002,w2=(pow(1.0-abs(dot(t2,n)),4.0)+0.0005)*kp;
  float wp=(vn(vec3(a*0.1,0.0,0.0)+vOp*0.05)-0.5)*0.45;float sp=0.55+0.12*vn(vOp*0.15);
  float fasc=(w1*stripe(s1+wp,sp)+w2*stripe(s2+wp,sp))/(w1+w2);
- FBF=(w1*stripe(s1+wp*0.3+0.07,0.17)+w2*stripe(s2+wp*0.3+0.07,0.17))/(w1+w2);
+ FBF=(w1*stripe(s1+wp*0.3+0.07,0.17)+w2*stripe(s2+wp*0.3+0.07,0.17))/(w1+w2);FHL=(w1*pen(s1+wp*0.3+0.07,0.21)+w2*pen(s2+wp*0.3+0.07,0.21))/(w1+w2);FHL2=(w1*pen(s1+wp+0.31,0.6)+w2*pen(s2+wp+0.31,0.6))/(w1+w2);
  FST=vn(vec3(s1*1.4,s2*1.4,a*0.08));
  return fasc;}
 vec3 bumpN(vec3 sp,vec3 n,float h,float s){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec2 dh=vec2(dFdx(h),dFdy(h))*s;vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`)
- .replace('#include <color_fragment>','#include <color_fragment>\nfloat FB=fib();if(FB>=0.0){vec3 bs=diffuseColor.rgb;vec3 dk=bs*vec3(0.66,0.52,0.54);vec3 hi=mix(bs,vec3(1.0,0.80,0.80),0.62);vec3 c=mix(dk,bs,smoothstep(0.0,0.45,FB));c=mix(c,hi,smoothstep(0.62,1.0,FB)*(0.3+0.7*FST)*0.6);c*=0.88+0.16*FBF;float tn=clamp(vTen,0.0,1.0);vec3 tc=vec3(0.95,0.90,0.85)*(0.92+0.1*FBF);c=mix(c,tc,smoothstep(0.25,0.85,tn));diffuseColor.rgb=c;}')
- .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(FB>=0.0){float rv=clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);diffuseColor.rgb*=mix(0.45,1.0,pow(rv,0.55));}\n')
- .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(FB>=0.0)roughnessFactor=0.55+0.2*(1.0-FB);');};
- mat.customProgramCacheKey=()=>'fiber9';return mat}
+ .replace('#include <color_fragment>','#include <color_fragment>\nfloat FB=fib();if(FB>=0.0){vec3 bs=diffuseColor.rgb;vec3 c=bs*(0.9+0.14*FB)*(0.95+0.08*FST);float tn=clamp(vTen,0.0,1.0);vec3 tc=vec3(0.96,0.92,0.86);c=mix(c,tc,smoothstep(0.3,0.85,tn));diffuseColor.rgb=c;}')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n')
+ .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(FB>=0.0){float Lm=dot(gl_FragColor.rgb,vec3(0.299,0.587,0.114));float sh=1.0-smoothstep(0.06,0.42,Lm);float tn2=1.0-smoothstep(0.3,0.8,vTen);float ink=(FHL2*0.5+FHL*(0.28+0.6*sh))*tn2;gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(0.42,0.2,0.2),clamp(ink,0.0,0.85));}')
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(FB>=0.0)roughnessFactor=0.72;');};
+ mat.customProgramCacheKey=()=>'draw1';return mat}
 function baseColor(o){if(o.cat==='muscle')return COL['m'+Math.min(4,Math.max(1,o.layer))];return COL[o.cat]||COL.lig}
 
 // ── 상태 ──
@@ -286,5 +288,28 @@ $('#reset').onclick=()=>{st.hidden.clear();st.only=null;st.level=1;st.sys={muscl
  const f=(P.get('focus')||'').split(',').filter(Boolean);if(f.length){f.forEach(x=>st.targets.add(x));const o=ITEMS.find(x=>st.targets.has(x.base));if(o){const lv=Math.min(...ITEMS.filter(x=>st.targets.has(x.base)&&x.layer).map(x=>x.layer));if(isFinite(lv))st.level=Math.min(st.level,lv);$('#tgt').textContent='🎯 타겟: '+[...new Set(ITEMS.filter(x=>st.targets.has(x.base)).map(ko))].join(', ');$('#tgt').style.display='block';st.sel=null;const tb=new THREE.Box3();ITEMS.filter(x=>st.targets.has(x.base)).forEach(x=>tb.union(x.box));const tc=tb.getCenter(new THREE.Vector3());const fz=tb.getSize(new THREE.Vector3()).length();const bk=ITEMS.some(x=>st.targets.has(x.base)&&/dorsi|trapez|rhomb|glute|hamstr|biceps_femoris|semiten|semimem|gastro|soleus|erector|longiss|iliocost|multifid|infrasp|teres|triceps|deltoid_muscle$/i.test(x.base));cam.position.set(tc.x,tc.y,tc.z+Math.max(170,fz*2.4)*(bk?-frontSign:frontSign));ctl.target.copy(tc);ctl.update()}}
  apply();$('#load').remove();
  }catch(e){$('#lt').textContent='불러오지 못했어요: '+e.message;console.error(e)}})();
-(function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam)})();
+// ── 드로잉 윤곽선: 법선·깊이 경계를 펜 선으로 ──
+const dpr=Math.min(devicePixelRatio,2);let RW=0,RH=0;
+const rtC=new THREE.WebGLRenderTarget(1,1,{samples:4,type:THREE.HalfFloatType});
+const rtN=new THREE.WebGLRenderTarget(1,1,{samples:0});rtN.depthTexture=new THREE.DepthTexture(1,1);rtN.depthTexture.type=THREE.UnsignedIntType;
+const nMat=new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
+const qMat=new THREE.ShaderMaterial({uniforms:{tC:{value:rtC.texture},tN:{value:rtN.texture},tD:{value:rtN.depthTexture},px:{value:new THREE.Vector2()},cn:{value:1},cf:{value:2000},ink:{value:new THREE.Color(0x3a1414)},bg:{value:new THREE.Color()}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
+ fragmentShader:`uniform sampler2D tC,tN,tD;uniform vec2 px;uniform float cn,cf;uniform vec3 ink;varying vec2 vUv;
+ float lz(vec2 u){float d=texture2D(tD,u).x;float z=d*2.0-1.0;return 2.0*cn*cf/(cf+cn-z*(cf-cn));}
+ vec3 nn(vec2 u){return texture2D(tN,u).xyz*2.0-1.0;}
+ void main(){vec4 c=texture2D(tC,vUv);float d0=lz(vUv);vec3 n0=nn(vUv);float e=0.0;
+  for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0.0):i==1?vec2(-px.x,0.0):i==2?vec2(0.0,px.y):vec2(0.0,-px.y);
+   float d=lz(vUv+o);vec3 n=nn(vUv+o);float dd=abs(d-d0)/min(d,d0);float nd=1.0-dot(n,n0);
+   e=max(e,max(smoothstep(0.018,0.05,dd),smoothstep(0.22,0.6,nd)));}
+  gl_FragColor=vec4(mix(c.rgb,ink*0.25,e*0.85),1.0);
+  #include <colorspace_fragment>
+ }`,depthTest:false,depthWrite:false});
+const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),qMat);const qScene=new THREE.Scene();qScene.add(quad);const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+function sizeRT(){const w=Math.floor(innerWidth*dpr),h=Math.floor(innerHeight*dpr);if(w===RW&&h===RH)return;RW=w;RH=h;rtC.setSize(w,h);rtN.setSize(w,h);rtN.depthTexture.image.width=w;rtN.depthTexture.image.height=h;qMat.uniforms.px.value.set(1/w*Math.max(1,dpr*0.75),1/h*Math.max(1,dpr*0.75))}
+(function loop(){requestAnimationFrame(loop);ctl.update();sizeRT();qMat.uniforms.cn.value=cam.near;qMat.uniforms.cf.value=cam.far;
+ R.setRenderTarget(rtC);R.render(scene,cam);
+ const bgc=scene.background;scene.background=null;scene.overrideMaterial=nMat;const hidIns=BM.ins&&BM.ins.visible;if(BM.ins)BM.ins.visible=false;R.setRenderTarget(rtN);R.setClearColor(0x8080ff,1);R.clear();R.render(scene,cam);scene.overrideMaterial=null;scene.background=bgc;if(BM.ins)BM.ins.visible=hidIns;
+ R.setRenderTarget(null);R.render(qScene,qCam);
+ if(BM.ins&&st.ins){R.autoClear=false;R.clearDepth();const v=[];scene.children.forEach(o=>{if(o!==BM.ins&&o.isBatchedMesh){v.push([o,o.visible]);o.visible=false}});const b2=scene.background;scene.background=null;R.render(scene,cam);scene.background=b2;v.forEach(([o,x])=>o.visible=x);R.autoClear=true}})();
 </script></body></html>
