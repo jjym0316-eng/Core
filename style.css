@@ -284,20 +284,3 @@ body{touch-action:pan-y pinch-zoom}.pills,.seg,.wkts,.mo,[style*="overflow-x"]{t
 .slt.blk{opacity:.55;background:transparent;text-decoration:line-through}.slt.blk small{text-decoration:none}
 .slt.past{opacity:.35}
 .slt.bm{border-color:#D9466A}.slt.bm.free small{color:#D9466A}
-.atg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.atc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.atc b{font-size:14px;margin-top:4px}.atc small{font-size:11px;color:var(--mu)}
-.atth{width:100%;aspect-ratio:1/1;border-radius:12px;background:#fbf8f3;display:grid;place-items:center;overflow:hidden}
-.atth img{width:100%;height:100%;object-fit:contain}
-.atimgs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0 0}
-.atbig{flex:0 0 100%;scroll-snap-align:center;border:0;padding:0;border-radius:14px;background:#fbf8f3;min-height:240px;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
-.atbig img{width:100%;max-height:62vh;object-fit:contain;display:block}
-.atdl{display:grid;grid-template-columns:62px 1fr;gap:6px 10px;margin:6px 0 0;font-size:14px;line-height:1.5}
-.atdl dt{color:var(--mu);font-weight:800;font-size:12px;padding-top:2px}.atdl dd{margin:0}
-.attip{margin-top:8px;font-size:13px;line-height:1.5;background:var(--priS);border-radius:12px;padding:8px 10px}
-#atz{position:fixed;inset:0;z-index:200;background:#fbf8f3;display:none;flex-direction:column}
-.atzb{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:rgba(20,22,43,.92);color:#fff}
-.atzb .sp{flex:1}.atzb button{width:40px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}
-.atzs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
-.atzs img{display:block}
-#anatfr{position:fixed;left:0;right:0;width:100%;border:0;z-index:3;background:#0d1020;display:none}
