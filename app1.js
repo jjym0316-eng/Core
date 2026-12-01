@@ -48,7 +48,7 @@ document.addEventListener('focusout',flush);['pause','ended'].forEach(ev=>docume
 function toast(m){const t=$('#toast');t.innerHTML=`<div>${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',2800)}
 function openModal(fn,full){S.modal=fn;S.modalFull=!!full;renderModal()}
 function closeModal(){S.modal=null;$('#modal').innerHTML='';render()}
-function renderModal(){const el=$('#modal');if(!S.modal){el.innerHTML='';return}const sc=el.querySelector('.modal')?.scrollTop||0;el.innerHTML=`<div class="modalbg" data-a="bgClose"><div class="modal ${S.modalFull?'full':''}" role="dialog">${S.modal()}</div></div>`;const m=el.querySelector('.modal');if(m)m.scrollTop=sc}
+function renderModal(){const el=$('#modal');if(!S.modal){el.innerHTML='';return}const cur=el.querySelector('.modal');if(cur&&cur.classList.contains('full')===!!S.modalFull){const sc=cur.scrollTop;cur.innerHTML=S.modal();cur.scrollTop=sc;return}const sc=cur?.scrollTop||0;el.innerHTML=`<div class="modalbg" data-a="bgClose"><div class="modal ${S.modalFull?'full':''}" role="dialog">${S.modal()}</div></div>`;const m=el.querySelector('.modal');if(m)m.scrollTop=sc}
 function renderModalLive(){if(S.modal&&S.modal.live&&!isEditing()&&!isPlaying())renderModal()}
 const mh=t=>`<div class="mh"><h2>${t}</h2><button class="ib sm" data-a="closeModal">${ic('x')}</button></div>`;
 let askRes=null;
