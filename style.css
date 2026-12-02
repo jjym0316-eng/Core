@@ -284,3 +284,7 @@ body{touch-action:pan-y pinch-zoom}.pills,.seg,.wkts,.mo,[style*="overflow-x"]{t
 .slt.blk{opacity:.55;background:transparent;text-decoration:line-through}.slt.blk small{text-decoration:none}
 .slt.past{opacity:.35}
 .slt.bm{border-color:#D9466A}.slt.bm.free small{color:#D9466A}
+.istep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--card);border-radius:16px;line-height:1.5}
+.istep .in{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#4F5BFF,#8B5CFF)}
+.iapp{display:flex;gap:12px;align-items:center}
+.btn.blk{display:flex;width:100%;justify-content:center;text-decoration:none}

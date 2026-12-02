@@ -197,7 +197,7 @@ function vMHome(){const m=me();const d=md(m.id);const nb=futureOf(m.id)[0];const
  <div class="card"><h3>이번 주 기록</h3><div class="wk7">${week.map(w=>{const wl=d.wlogs.find(x=>x.date===w);const mc=SLOTS.filter(s=>slotFilled(d.meals[w],s[0])).length;return `<div><div class="xs b muted">${DOW[parseD(w).getDay()]}</div><div class="c ${wl||mc>=3?'on':''} ${w===today()?'td':''}">${wl?'💪':mc>=3?'🥗':mc?mc:''}</div></div>`}).join('')}</div><p class="xs muted">💪 운동 기록 · 🥗 3끼 이상 식단 기록</p></div>
  ${installCard()}`}
 A.restDone=()=>{ls.set('core_rest_'+today(),1);toast('스트레칭 완료! 잘 쉬는 것도 실력이에요');render()};
-function installCard(){if(ls.get('core_inst')||matchMedia('(display-mode: standalone)').matches)return'';const ios=/iphone|ipad/i.test(navigator.userAgent);return `<div class="card flat"><div class="install">${LOGO(44)}<div class="grow"><b>홈 화면에 Core 추가하기</b><div class="xs muted">${ios?'Safari 공유 버튼 → "홈 화면에 추가"':'브라우저 메뉴(⋮) → "홈 화면에 추가" 또는 "앱 설치"'}로 앱처럼 바로 열 수 있어요.</div></div><button class="x" data-a="instHide">×</button></div></div>`}
+function installCard(){if(isApp()||ls.get('core_inst'))return'';return `<div class="card flat"><div class="install">${LOGO(44)}<div class="grow"><b>📲 Core 앱으로 설치하기</b><div class="xs muted">홈 화면에 아이콘이 생기고 앱처럼 바로 열려요.</div></div><button class="btn sm" data-a="instOpen">방법 보기</button></div></div>`}
 A.instHide=()=>{ls.set('core_inst',1);render()};
 
 // ================= 운동 =================

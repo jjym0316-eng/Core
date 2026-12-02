@@ -504,3 +504,45 @@ setTimeout(hideSplash,7000);
 function srcBox(D){const sr=D.source||{};if(sr.fileId)return `<a class="btn full" href="${fileUrl(sr.fileId)}" target="_blank" rel="noopener">${ic('file',16)} 원본 파일 보기 (${esc(sr.name||'')})</a>`;if(sr.text)return `<details class="card"><summary class="sm b">${ic('file',14)} 원본 문서 내용 보기 (${esc(sr.name||'')})</summary><div class="sm" style="white-space:pre-wrap;margin-top:8px">${esc(sr.text)}</div></details>`;return ''}
 
 A.mfTog=({k})=>{S.mfOpen={...(S.mfOpen||{}),[k]:!(S.mfOpen||{})[k]};render()};
+
+// ---------- 앱 설치 안내 ----------
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent;
+const DEV={ios:/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),kakao:/KAKAOTALK/i.test(UA),inapp:/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(UA),samsung:/SamsungBrowser/i.test(UA),crios:/CriOS|FxiOS|EdgiOS|Whale/i.test(UA)};
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(S.modal&&S.modal===vInstall)renderModal()});
+window.addEventListener('appinstalled',()=>{ls.set('core_inst',1);instEvt=null;if(S.modal===vInstall)closeModal();toast('Core 앱이 설치됐어요! 홈 화면에서 열어주세요')});
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const iStep=(n,html)=>`<div class="istep"><span class="in">${n}</span><div>${html}</div></div>`;
+const SHARE_I=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+function vInstall(){
+ let body;
+ if(DEV.inapp){
+  const ext=DEV.kakao?`kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}`:null;
+  body=`<div class="note">지금은 ${DEV.kakao?'카카오톡':'앱 안의'} 브라우저로 열려 있어서 바로 설치할 수 없어요. 먼저 <b>${DEV.ios?'Safari':'인터넷 브라우저'}</b>로 열어 주세요.</div>
+  ${ext?`<a class="btn blk" href="${ext}">🌐 ${DEV.ios?'Safari':'브라우저'}로 열기</a>`:''}
+  ${iStep(1,`오른쪽 ${DEV.kakao?(DEV.ios?'아래 <b>공유(↗) 또는 ⋯</b>':'위 <b>⋮</b>'):'위·아래 <b>⋯ 메뉴</b>'} 누르기`)}
+  ${iStep(2,`<b>${DEV.ios?'Safari로 열기':'다른 브라우저로 열기'}</b> 선택`)}
+  ${iStep(3,'열린 화면에서 이 안내가 다시 뜨면 그대로 따라 하기')}`;
+ }else if(DEV.ios){
+  body=`${DEV.crios?`<div class="note">Safari에서 여는 게 가장 확실해요. 지금 브라우저에서도 공유 버튼이 있으면 같은 방법으로 돼요.</div>`:''}
+  ${iStep(1,`화면 아래(또는 주소창 옆) <b>공유 버튼 ${SHARE_I}</b> 누르기`)}
+  ${iStep(2,`메뉴를 아래로 내려 <b>‘홈 화면에 추가’</b> 누르기`)}
+  ${iStep(3,`오른쪽 위 <b>‘추가’</b> 누르기 → 홈 화면에 <b>Core</b> 아이콘 완성!`)}`;
+ }else{
+  body=`${instEvt?`<button class="btn blk" data-a="instNow">📲 지금 바로 설치하기</button><p class="xs muted" style="text-align:center">버튼이 안 되면 아래 방법으로 해 주세요.</p>`:''}
+  ${DEV.samsung?`${iStep(1,`주소창의 <b>설치 아이콘(⬇)</b>이 보이면 누르기<br><span class="xs muted">없으면 아래 <b>≡ 메뉴</b> → <b>‘현재 페이지 추가’</b> → <b>‘홈 화면’</b></span>`)}${iStep(2,`<b>‘추가’</b> 또는 <b>‘설치’</b> 누르기`)}`
+  :`${iStep(1,`크롬 오른쪽 위 <b>⋮</b> 누르기`)}${iStep(2,`<b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b> → <b>‘설치’</b> 누르기`)}`}
+  ${iStep(3,`홈 화면(앱 목록)에 생긴 <b>Core</b> 아이콘으로 열기`)}`;
+ }
+ return `<div class="row"><div class="grow"><h2 style="margin:0">📲 Core 앱 설치하기</h2><p class="sm muted" style="margin:4px 0 0">${DEV.ios?'아이폰':'갤럭시·안드로이드'} 기준 · 1분이면 돼요</p></div><button class="x" data-a="instLater">×</button></div>
+ <div class="card flat iapp">${LOGO(52)}<div><b>홈 화면에 Core 아이콘</b><div class="xs muted">주소창 없이 전체 화면 · 다음부터 링크 없이 바로 열기</div></div></div>
+ ${body}
+ <p class="xs muted">※ 설치한 앱에서 처음 한 번은 다시 로그인해 주세요.</p>
+ <div class="row" style="gap:8px"><button class="btn soft grow" data-a="instLater">나중에</button><button class="btn ghost grow" data-a="instDone">이미 설치했어요</button></div>`;
+}
+A.instOpen=()=>openModal(vInstall);
+A.instNow=async()=>{if(!instEvt)return;const e=instEvt;e.prompt();const r=await e.userChoice.catch(()=>({}));instEvt=null;if(r&&r.outcome==='accepted'){ls.set('core_inst',1);closeModal()}else renderModal()};
+A.instLater=()=>{ls.set('core_inst_later',Date.now());closeModal()};
+A.instDone=()=>{ls.set('core_inst',1);closeModal()};
+(function instAuto(){if(isApp()||ls.get('core_inst'))return;if(S.boot||S.modal||($('#dlg')&&$('#dlg').children.length))return setTimeout(instAuto,1500);if(Date.now()-(+ls.get('core_inst_later')||0)<3*864e5)return;setTimeout(()=>{if(!S.modal&&!isApp())openModal(vInstall)},1200)})();
