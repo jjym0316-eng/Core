@@ -66,7 +66,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset.f!==undef
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.auth')&&e.target.matches('input')){e.preventDefault();e.target.blur();const b=$('.auth .btn.pri, .auth .btn.grad');b&&b.click()}});
 
 // ================= 테마 =================
-function applyTheme(){let t=ls.get('core_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';S.theme=t;document.documentElement.dataset.theme=t;const m=$('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0B0D1A':'#F3F5F9'}
+function applyTheme(){let t=ls.get('core_theme');if(!t)t='light';S.theme=t;document.documentElement.dataset.theme=t;const m=$('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0B0D1A':'#F3F5F9'}
 // ---- 새로고침 · 당겨서 새로고침 · 새 버전 알림 ----
 function hardReload(){saveNav();try{sessionStorage.setItem('core_y',String(window.scrollY||0))}catch(e){}try{$('#app').style.opacity='.4'}catch(e){}const u=location.pathname+'?r='+Date.now();location.replace(u)}
 A.reload=()=>hardReload();
@@ -232,7 +232,7 @@ function rlEx(mid,di,ei,e){const n=Math.min(10,Math.max(1,parseInt(e.sets)||3));
  const rw=/kg|킬로/i.test(String(e.weight||''))?numOf(e.weight):'',rr=numOf(e.reps);
  return `<div class="rlx"><div class="row sb nw"><span class="exn b" data-a="exOpen" data-n="${esc(e.name)}">${esc(e.name)}</span>${saved?'<span class="chip g xs">오늘 기록됨</span>':''}</div>
  <div class="rlrec">추천 ${esc(e.sets)}세트 × ${esc(e.reps)}회${e.weight?` · ${esc(e.weight)}`:''}${e.rest?` · 휴식 ${esc(e.rest)}`:''}</div>${e.tip?`<div class="xs muted">${esc(e.tip)}</div>`:''}
- <div class="rlsets">${[...Array(n)].map((_,si)=>{const sv=ss[si]||{};return `<div class="rls"><span class="xs muted b">${si+1}세트</span><label><input class="inp" type="number" inputmode="decimal" placeholder="${rw||''}" data-f="${rlK(mid,di,ei,si,'w')}" value="${esc(fv(rlK(mid,di,ei,si,'w'),sv.w||''))}"><i>kg</i></label><label><input class="inp" type="number" inputmode="numeric" placeholder="${rr||''}" data-f="${rlK(mid,di,ei,si,'r')}" value="${esc(fv(rlK(mid,di,ei,si,'r'),sv.r||''))}"><i>회</i></label></div>`}).join('')}</div>
+ <div class="rlsets">${[...Array(n)].map((_,si)=>{const sv=ss[si]||{};return `<div class="rls"><span class="rln">${si+1}세트</span><label><input class="inp" type="number" inputmode="decimal" placeholder="${rw||''}" data-f="${rlK(mid,di,ei,si,'w')}" value="${esc(fv(rlK(mid,di,ei,si,'w'),sv.w||''))}"><i>kg</i></label><label><input class="inp" type="number" inputmode="numeric" placeholder="${rr||''}" data-f="${rlK(mid,di,ei,si,'r')}" value="${esc(fv(rlK(mid,di,ei,si,'r'),sv.r||''))}"><i>회</i></label></div>`}).join('')}</div>
  <button class="btn sm ${saved?'soft':'pri'}" data-a="rlSave" data-m="${mid}" data-di="${di}" data-ei="${ei}" ${dis('rl'+mid+di+ei)}>${bz('rl'+mid+di+ei,saved?'기록 수정':'기록 저장','…')}</button></div>`}
 A.rlSave=({m:mid,di,ei})=>busy('rl'+mid+di+ei,async()=>{const day=(md(mid).routine?.plan?.days||[])[+di];const e=day?.exercises?.[+ei];if(!e)return;const n=Math.min(10,Math.max(1,parseInt(e.sets)||3));
  const tw=md(mid).wlogs.find(w=>w.date===today());const prev=(tw?.entries||[]).find(x=>x.name===e.name);const ps=prev?.sets||[];

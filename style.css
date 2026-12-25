@@ -420,3 +420,8 @@ nav.bot button.on{background:none;color:var(--pri)}
 /* 앨범 카드 테두리 띠: 종류별 색 */
 .rcard,.card.alb2{border:2.5px solid var(--bc,var(--line))}
 .rcard{box-shadow:0 4px 14px color-mix(in srgb,var(--bc,#000) 14%,transparent)}
+/* 루틴 세트 입력: 글씨 진하게 */
+.rls .rln{font-size:14px;font-weight:800;color:var(--tx)}
+.rls i{font-size:14px!important;font-weight:700;color:var(--tx)!important;opacity:.75}
+.rls .inp{font-size:17px;font-weight:800;color:var(--tx)}
+.rls .inp::placeholder{color:var(--tx);opacity:.38}
