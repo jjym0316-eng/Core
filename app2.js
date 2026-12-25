@@ -576,4 +576,28 @@ function albumSec(tab){const ck='alb_'+tab;const chs=ALB_CH.filter(([k])=>ALBUMS
  return `<div class="pills">${CH.map(([k,n])=>`<button class="pill ${ch===k?'on':''}" data-a="sub" data-k="${ck}" data-v="${k}">${n}</button>`).join('')}</div>
  ${l.length?l.map(a=>`<div class="card tap alb" data-a="albOpen" data-id="${a.id}"><div class="albth">${a.imgs.slice(0,3).map(n=>`<img src="${albSrc(n)}" alt="" loading="lazy">`).join('')}</div><div class="row sb nw"><div class="grow"><b>${esc(a.title)}</b><div class="xs muted">${esc(a.sub||'')}</div></div><span class="chip">${a.imgs.length}장</span></div></div>`).join('')
   :`<p class="empty">${ALB_CH.find(x=>x[0]===ch)[1]} ${tab==='foam'?'폼롤러':'스트레칭'} 자료는 준비 중이에요.</p>`}`}
-A.albOpen=({id})=>{const a=ALBUMS.find(x=>x.id===id);if(!a)return;openModal(()=>`${mh(a.title)}<div class="albview">${a.imgs.map((n,i)=>`<img src="${albSrc(n)}" alt="${esc(a.title)} ${i+1}" loading="${i<2?'eager':'lazy'}">`).join('')}</div><button class="xfix" data-a="closeModal" aria-label="닫기">${ic('x',22)}</button>`,true)};
+A.albOpen=({id})=>{const a=ALBUMS.find(x=>x.id===id);if(!a)return;openModal(()=>`${mh(a.title)}<p class="xs muted" style="margin:0">🔍 그림을 누르면 크게 확대해서 볼 수 있어요</p><div class="albview">${a.imgs.map((n,i)=>`<img src="${albSrc(n)}" alt="${esc(a.title)} ${i+1}" loading="${i<2?'eager':'lazy'}" data-a="zoomImg" data-src="${albSrc(n)}">`).join('')}</div><button class="xfix" data-a="closeModal" aria-label="닫기">${ic('x',22)}</button>`,true)};
+
+
+// ---------- 그림 확대 보기 (두 손가락 확대 · 끌어서 이동 · 두 번 눌러 확대) ----------
+A.zoomImg=({src})=>openZoom(src);
+function openZoom(src){closeZoom();const z=document.createElement('div');z.id='zoomer';z.setAttribute('data-noswipe','1');
+ z.innerHTML=`<img alt="" draggable="false"><button class="xfix zx" aria-label="닫기">${ic('x',22)}</button><div class="zhint">두 손가락으로 벌려 확대 · 두 번 누르면 2.5배</div>`;
+ document.body.appendChild(z);const im=z.querySelector('img');im.src=src;
+ let s=1,x=0,y=0,st=null,lastTap=0;
+ const apply=()=>{im.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+ const clamp=()=>{const r=z.getBoundingClientRect(),w=im.offsetWidth*s,h=im.offsetHeight*s;const mx=Math.max(0,(w-r.width)/2),my=Math.max(0,(h-r.height)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const mid=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+ z.addEventListener('touchstart',e=>{if(e.target.closest('.zx'))return;e.preventDefault();const t=e.touches;
+  if(t.length===2){st={d:dist(t),s,x,y,m:mid(t)}}
+  else if(t.length===1){const now=Date.now();if(now-lastTap<300){const r=z.getBoundingClientRect();if(s>1.05){s=1;x=0;y=0}else{const cx=t[0].clientX-r.left-r.width/2,cy=t[0].clientY-r.top-r.height/2;s=2.5;x=-cx*1.5;y=-cy*1.5;clamp()}im.style.transition='transform .2s';apply();setTimeout(()=>im.style.transition='',220);lastTap=0;st=null;return}lastTap=now;st={px:t[0].clientX,py:t[0].clientY,x,y}}},{passive:false});
+ z.addEventListener('touchmove',e=>{e.preventDefault();if(!st)return;const t=e.touches;
+  if(t.length===2&&st.d){const k=dist(t)/st.d;const ns=Math.min(5,Math.max(1,st.s*k));const r=z.getBoundingClientRect();const m=mid(t);const cx=st.m.x-r.left-r.width/2,cy=st.m.y-r.top-r.height/2;x=cx-(cx-st.x)*(ns/st.s)+(m.x-st.m.x);y=cy-(cy-st.y)*(ns/st.s)+(m.y-st.m.y);s=ns;clamp();apply()}
+  else if(t.length===1&&st.px!=null&&s>1){x=st.x+t[0].clientX-st.px;y=st.y+t[0].clientY-st.py;clamp();apply()}},{passive:false});
+ z.addEventListener('touchend',e=>{if(e.touches.length===0){if(s<1.02){s=1;x=0;y=0;apply()}st=null}else if(e.touches.length===1){const t=e.touches[0];st={px:t.clientX,py:t.clientY,x,y}}});
+ z.addEventListener('wheel',e=>{e.preventDefault();s=Math.min(5,Math.max(1,s*(e.deltaY<0?1.15:1/1.15)));if(s===1){x=0;y=0}clamp();apply()},{passive:false});
+ z.querySelector('.zx').addEventListener('click',closeZoom);
+ setTimeout(()=>{const h=z.querySelector('.zhint');if(h)h.style.opacity='0'},2200)}
+function closeZoom(){const z=document.getElementById('zoomer');if(z)z.remove()}
+{const _b=window.coreBack;window.coreBack=function(){if(document.getElementById('zoomer')){closeZoom();return true}return _b()}}

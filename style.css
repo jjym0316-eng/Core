@@ -315,3 +315,8 @@ img,video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-we
 /* 앱 전환 화면 가리기 */
 html.shield #app,html.shield #modal{filter:blur(18px);transition:none}
 @media print{#app,#modal{display:none!important}}
+#zoomer{position:fixed;inset:0;z-index:87;background:#0b0d1a;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;animation:fd .15s}
+#zoomer img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none}
+#zoomer .zx{z-index:2}
+#zoomer .zhint{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.14);color:#fff;font-size:13px;padding:8px 14px;border-radius:99px;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+.albview img{cursor:zoom-in}
