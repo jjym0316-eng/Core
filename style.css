@@ -305,3 +305,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .albclose button{pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 /* 아이폰: 100vh가 실제 화면보다 커서 위쪽(X 버튼)이 화면 밖으로 밀리던 문제 */
 @media(max-width:699px){.modal.full{position:fixed;inset:0;width:100%;max-width:none;height:auto;max-height:none;border-radius:0;animation:none}}
+.xfix{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:70;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(15,18,35,.82);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal.full .mh .ib{visibility:hidden}
