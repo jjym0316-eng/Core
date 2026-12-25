@@ -326,3 +326,21 @@ html.shield #app,html.shield #modal{filter:blur(18px);transition:none}
 html,body{overscroll-behavior-y:none}
 .zguide{background:var(--priS);color:var(--pri);font-size:15px;font-weight:700;padding:11px 14px;border-radius:14px;text-align:center}
 #zoomer .zhint{font-size:16px;font-weight:700;line-height:1.5;padding:12px 20px;border-radius:18px;background:rgba(255,255,255,.2);text-align:center;white-space:normal;width:max-content;max-width:90vw}
+
+/* ===== 2026-12 새 분위기: 밝은 여행앱 스타일 (파랑 중심) ===== */
+:root{--bg:#F3F5F9;--card:#FFFFFF;--card2:#F1F4F9;--line:#E5E7EB;--tx:#111827;--mu:#6B7280;--pri:#2F6BFF;--priS:#E8EEFF;--vio:#2563EB;--hot:#E5484D;--org:#D9480F;--mint:#0E9F6E;
+ --grad:linear-gradient(135deg,#2F6BFF 0%,#2563EB 100%);--grad2:linear-gradient(135deg,#0EA5A4,#0E9F6E);--grad3:linear-gradient(135deg,#F26A1B,#E8590C);
+ --sh:0 2px 12px rgba(17,24,39,.05);--r:20px;--mus2:#9DB8FF}
+[data-theme=dark]{--bg:#0B1220;--card:#131B2E;--card2:#1A2338;--line:#243049;--tx:#EEF2FA;--mu:#94A0B8;--pri:#5B8CFF;--priS:#1C2A4D;--mus2:#4D6FCC;--sh:0 1px 0 rgba(255,255,255,.03)}
+.card{border:0}
+.hero{box-shadow:0 12px 28px rgba(47,107,255,.25)}
+.hero.mint{box-shadow:0 12px 28px rgba(14,159,110,.22)}.hero.sun{box-shadow:0 12px 28px rgba(242,106,27,.22)}
+.btn.grad{box-shadow:0 8px 18px rgba(47,107,255,.28)}
+.pvbar{background:#2F6BFF}.vabtn{background:#2F6BFF}.istep .in{background:#2F6BFF}.svc{color:#2F6BFF}.cmtnew{border-color:#2F6BFF55}
+.mission .ck.on{color:#2F6BFF}
+.dday{background:var(--org)}
+.pill{box-shadow:none;border:1px solid var(--line)}.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.seg button.on{color:var(--pri)}
+nav.bot{left:0;right:0;bottom:0;max-width:none;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 96%,transparent)}
+nav.bot button.on{background:none;color:var(--pri)}
+.word{background:none;color:var(--pri);-webkit-text-fill-color:currentColor}
