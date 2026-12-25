@@ -572,8 +572,8 @@ A.cmtAll=()=>{const mid=me().id;for(const x of newCmts(mid))markSeen(mid,x.t==='
 
 // ---------- 스트레칭 · 폼롤러 앨범 ----------
 const albSrc=n=>'album/'+n+'.webp?v='+(window.CORE_V||'');
-function albumSec(tab){const ck='alb_'+tab;const ch=S.sub[ck]||'lower';const l=ALBUMS.filter(a=>a.tab===tab&&a.ch===ch);
- return `<div class="pills">${ALB_CH.map(([k,n])=>`<button class="pill ${ch===k?'on':''}" data-a="sub" data-k="${ck}" data-v="${k}">${n}</button>`).join('')}</div>
+function albumSec(tab){const ck='alb_'+tab;const chs=ALB_CH.filter(([k])=>ALBUMS.some(a=>a.tab===tab&&a.ch===k));const CH=chs.length?chs:ALB_CH;const ch=CH.some(x=>x[0]===S.sub[ck])?S.sub[ck]:(CH.find(x=>x[0]==='lower')||CH[0])[0];const l=ALBUMS.filter(a=>a.tab===tab&&a.ch===ch);
+ return `<div class="pills">${CH.map(([k,n])=>`<button class="pill ${ch===k?'on':''}" data-a="sub" data-k="${ck}" data-v="${k}">${n}</button>`).join('')}</div>
  ${l.length?l.map(a=>`<div class="card tap alb" data-a="albOpen" data-id="${a.id}"><div class="albth">${a.imgs.slice(0,3).map(n=>`<img src="${albSrc(n)}" alt="" loading="lazy">`).join('')}</div><div class="row sb nw"><div class="grow"><b>${esc(a.title)}</b><div class="xs muted">${esc(a.sub||'')}</div></div><span class="chip">${a.imgs.length}장</span></div></div>`).join('')
   :`<p class="empty">${ALB_CH.find(x=>x[0]===ch)[1]} ${tab==='foam'?'폼롤러':'스트레칭'} 자료는 준비 중이에요.</p>`}`}
 A.albOpen=({id})=>{const a=ALBUMS.find(x=>x.id===id);if(!a)return;openModal(()=>`${mh(a.title)}<div class="albview">${a.imgs.map((n,i)=>`<img src="${albSrc(n)}" alt="${esc(a.title)} ${i+1}" loading="${i<2?'eager':'lazy'}">`).join('')}</div>`,true)};

@@ -71,5 +71,6 @@ const ALBUMS=[
  {id:'bw_up',tab:'stretch',ch:'upper',title:'맨몸 스트레칭 · 등',sub:'광배근 · 등 전체와 흉추 가동성',imgs:['bw_up_1','bw_up_2']},
  {id:'bd_up',tab:'stretch',ch:'upper',title:'밴드 스트레칭 · 가슴·어깨',sub:'대흉근 · 전면/측면/후면 삼각근 · 두꺼운 밴드 사용',imgs:['bd_up_1','bd_up_2','bd_up_3']},
  {id:'fr_up',tab:'foam',ch:'upper',title:'상체 폼롤러',sub:'가슴, 등(광배근), 등 전체, 어깨 옆·앞·뒤',imgs:['fr_up_1','fr_up_2a','fr_up_2b','fr_up_2c','fr_up_3','fr_up_4a','fr_up_4b','fr_up_4c']},
+ {id:'sb_mob',tab:'stretch',ch:'band',title:'어깨 밴드 가동성 훈련',sub:'밴드 어깨 운동 1~4 · 밴드 잡는 법',imgs:['sb_1','sb_grip','sb_2','sb_3','sb_4']},
  {id:'fr_low',tab:'foam',ch:'lower',title:'하체 폼롤러',sub:'앞·안쪽·옆·뒤 허벅지, 엉덩이, 종아리, 발바닥',imgs:['fr_low_0','fr_low_1','fr_low_2','fr_low_3','fr_low_4','fr_low_5','fr_low_6','fr_low_ball']},
 ];
