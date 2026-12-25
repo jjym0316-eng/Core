@@ -383,3 +383,17 @@ nav.bot button.on{background:none;color:var(--pri)}
 .alb2 .abtn{font-size:14px;font-weight:700;color:#fff;background:var(--pri);border-radius:10px;padding:8px 16px}
 .card.hstat>*{margin-top:0!important}
 .bkd .bki{width:40px;height:40px;margin:0 auto;border-radius:12px;background:var(--priS);color:var(--pri);display:grid;place-items:center}
+
+/* ===== 다크 모드: 원래 보라·분홍 색감 ===== */
+[data-theme=dark]{--bg:#0B0D1A;--card:#151829;--card2:#1D2136;--line:#272C47;--tx:#EEF0FA;--mu:#8D93B3;--pri:#7380FF;--priS:#232850;--vio:#8B5CFF;--mus2:#6E5FD0;
+ --grad:linear-gradient(135deg,#4F5BFF 0%,#8B5CFF 52%,#FF7A93 100%);--grad2:linear-gradient(135deg,#21D4A8,#4F8BFF);--grad3:linear-gradient(135deg,#FFB547,#FF6B8B)}
+[data-theme=dark] .top.blue{background:#4F5BFF}
+[data-theme=dark] .hband{background:linear-gradient(170deg,#4F5BFF 0%,#7A5CFF 55%,#B067D8 100%)}
+[data-theme=dark] .hero{box-shadow:0 14px 34px rgba(110,90,255,.3)}
+[data-theme=dark] .btn.grad{box-shadow:0 8px 20px rgba(110,90,255,.28)}
+[data-theme=dark] .pvbar{background:linear-gradient(90deg,#4F5BFF,#8B5CFF)}
+[data-theme=dark] .vabtn,[data-theme=dark] .istep .in{background:linear-gradient(135deg,#4F5BFF,#8B5CFF)}
+[data-theme=dark] .mbar i,[data-theme=dark] .alb2 .abtn,[data-theme=dark] .pill.on,[data-theme=dark] .mck.on{background:var(--grad);border-color:transparent}
+[data-theme=dark] .svc{color:#A98BFF}[data-theme=dark] .cmtnew{border-color:#8B5CFF55}
+[data-theme=dark] .word{color:#fff}
+[data-theme=dark] .top:not(.blue) .word{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
