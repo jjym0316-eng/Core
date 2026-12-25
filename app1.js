@@ -155,7 +155,7 @@ function startView(id){if(!S.viewAs)S.adminState={tab:S.tab,sub:{...S.sub},sel:S
 A.viewAsExit=()=>{const st=S.adminState||{};S.viewAs=null;S.tab=st.tab||'home';S.sub=st.sub||{};S.selMember=st.sel||null;S.bk={};S.wlDate=null;S.dietDate=null;window.scrollTo(0,0);render()};
 function shell(nav,body){const tabs=nav.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-a="go" data-t="${k}">${ic(i,22)}<span>${l}</span></button>`).join('');
  return `<header class="top ${S.viewAs?'pv':''} ${S.tab==='home'?'blue':''}">${previewBar()}<div class="topin"><span class="brandbtn" data-a="goHome" title="홈으로">${S.tab==='home'?LOGOW(34):LOGO(34)}${WORD}</span>${admin()?'<span class="role">관리자</span>':''}<span class="sp"></span>${admin()?`<button class="vabtn" data-a="viewAs">${ic('users',16)}<span>회원 화면</span></button>`:''}${themeBtn()}<button class="ib" data-a="logout" title="로그아웃">${ic('out',18)}</button></div></header><main class="shell" id="view">${body}</main><nav class="bot">${tabs}</nav>`}
-A.go=d=>{S.tab=d.t;if(d.s)S.sub[d.t]=d.s;if(d.t!=='members'&&S.selMember&&!d.keep)S.selMember=null;window.scrollTo(0,0);render()};
+A.go=(d,el)=>{S.tab=d.t;if(d.s)S.sub[d.t]=d.s;else if(d.t==='work'&&el&&el.closest&&el.closest('nav.bot'))S.sub.work='lib';if(d.t!=='members'&&S.selMember&&!d.keep)S.selMember=null;window.scrollTo(0,0);render()};
 A.sub=d=>{S.sub[d.k]=d.v;render();renderModal()};
 const seg=(k,opts,def)=>{const cur=S.sub[k]||def||opts[0][0];return `<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="sub" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`};
 const subOf=(k,def)=>S.sub[k]||def;
@@ -208,8 +208,8 @@ A.instHide=()=>{ls.set('core_inst',1);render()};
 // ================= 운동 =================
 function allEx(){const custom=Object.values(S.exlib).filter(x=>x.custom).map(x=>({id:x.id,n:x.n,en:x.en||'',cat:x.cat||'기타',p:x.p||[],s:x.s||[],eq:x.eq||'',a:x.a||'',u:x.u||'',st:x.st||[],c:x.c||[],custom:true}));return [...EX,...custom]}
 function findEx(name){const q=String(name||'').replace(/\s/g,'').toLowerCase();if(!q)return null;const all=allEx();const k=e=>e.n.replace(/\s/g,'').replace(/\(.*\)/,'').toLowerCase();return all.find(e=>e.n.replace(/\s/g,'').toLowerCase()===q)||all.find(e=>q.includes(k(e))||k(e).includes(q))}
-function vWorkout(mid,adm){const opts=adm?[['routine','AI 루틴'],['log','운동 기록']]:[['routine','AI 루틴'],['log','운동 기록'],['lib','운동 사전']];const k=adm?'awork':'work';const cur=subOf(k,'routine');
- return `${seg(k,opts,'routine')}${cur==='log'?logSec(mid,adm):cur==='lib'?libSec(false):routineSec(mid,adm)}`}
+function vWorkout(mid,adm){const opts=adm?[['routine','AI 루틴'],['log','운동 기록']]:[['lib','운동 사전'],['routine','AI 루틴'],['log','운동 기록']];const k=adm?'awork':'work';const d0=adm?'routine':'lib';const cur=subOf(k,d0);
+ return `${seg(k,opts,d0)}${cur==='log'?logSec(mid,adm):cur==='lib'?libSec(false):routineSec(mid,adm)}`}
 const DAYS7=['월','화','수','목','금','토','일'];
 function routineSec(mid,adm){const R=md(mid).routine||{};const base=R.baseline||[];const P=R.prefs||{};const plan=R.plan;const sel=(k,l,arr,def)=>`<div><label class="fl">${l}</label><select class="inp" data-f="${fk(mid,k)}">${arr.map(o=>`<option ${fv(fk(mid,k),P[k]||def)===o?'selected':''}>${o}</option>`).join('')}</select></div>`;const dw=DOW[new Date().getDay()];
  return `${blSec(mid,adm,base)}
