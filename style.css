@@ -397,3 +397,14 @@ nav.bot button.on{background:none;color:var(--pri)}
 [data-theme=dark] .svc{color:#A98BFF}[data-theme=dark] .cmtnew{border-color:#8B5CFF55}
 [data-theme=dark] .word{color:#fff}
 [data-theme=dark] .top:not(.blue) .word{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* AI 루틴 안 바로 기록 */
+.rlx{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.rlrec{font-size:13px;font-weight:700;color:var(--pri);background:var(--priS);border-radius:8px;padding:4px 9px;align-self:flex-start}
+.rlsets{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.rls{display:grid;grid-template-columns:46px 1fr 1fr;gap:8px;align-items:center}
+.rls label{position:relative;display:block}
+.rls .inp{padding:9px 30px 9px 11px;text-align:right}
+.rls i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--mu);pointer-events:none}
+.rlx>.btn{align-self:flex-end}
+.mylog .mlr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.mylog .mlr:first-of-type{margin-top:6px}

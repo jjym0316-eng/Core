@@ -208,8 +208,8 @@ A.instHide=()=>{ls.set('core_inst',1);render()};
 // ================= 운동 =================
 function allEx(){const custom=Object.values(S.exlib).filter(x=>x.custom).map(x=>({id:x.id,n:x.n,en:x.en||'',cat:x.cat||'기타',p:x.p||[],s:x.s||[],eq:x.eq||'',a:x.a||'',u:x.u||'',st:x.st||[],c:x.c||[],custom:true}));return [...EX,...custom]}
 function findEx(name){const q=String(name||'').replace(/\s/g,'').toLowerCase();if(!q)return null;const all=allEx();const k=e=>e.n.replace(/\s/g,'').replace(/\(.*\)/,'').toLowerCase();return all.find(e=>e.n.replace(/\s/g,'').toLowerCase()===q)||all.find(e=>q.includes(k(e))||k(e).includes(q))}
-function vWorkout(mid,adm){const opts=adm?[['routine','AI 루틴'],['log','운동 기록']]:[['lib','운동 사전'],['routine','AI 루틴'],['log','운동 기록']];const k=adm?'awork':'work';const d0=adm?'routine':'lib';const cur=subOf(k,d0);
- return `${seg(k,opts,d0)}${cur==='log'?logSec(mid,adm):cur==='lib'?libSec(false):routineSec(mid,adm)}`}
+function vWorkout(mid,adm){const opts=adm?[['routine','AI 루틴'],['log','운동 기록']]:[['lib','운동 사전'],['routine','AI 루틴']];const k=adm?'awork':'work';const d0=adm?'routine':'lib';let cur=subOf(k,d0);if(!adm&&cur==='log')cur='routine';
+ return `${seg(k,opts,adm?d0:(cur==='log'?'routine':d0))}${cur==='log'?logSec(mid,adm):cur==='lib'?libSec(false):routineSec(mid,adm)}`}
 const DAYS7=['월','화','수','목','금','토','일'];
 function routineSec(mid,adm){const R=md(mid).routine||{};const base=R.baseline||[];const P=R.prefs||{};const plan=R.plan;const sel=(k,l,arr,def)=>`<div><label class="fl">${l}</label><select class="inp" data-f="${fk(mid,k)}">${arr.map(o=>`<option ${fv(fk(mid,k),P[k]||def)===o?'selected':''}>${o}</option>`).join('')}</select></div>`;const dw=DOW[new Date().getDay()];
  return `${adm?blSec(mid,adm,base):''}
@@ -219,12 +219,35 @@ function routineSec(mid,adm){const R=md(mid).routine||{};const base=R.baseline||
  <div><label class="fl">추가 요청 (통증 부위, 집중 부위, 피하고 싶은 운동 등)</label><textarea class="inp" data-f="${fk(mid,'memo')}" placeholder="예: 오른쪽 어깨가 불편해요. 하체 위주로 해주세요.">${esc(fv(fk(mid,'memo'),P.memo||''))}</textarea></div>
  <button class="btn grad lg full" data-a="genRoutine" data-m="${mid}" ${dis('gen'+mid)}>${bz('gen'+mid,ic('spark',18)+' AI 루틴 생성'+(adm?'':aiLeftTxt('routine')),'AI가 루틴을 설계 중… (최대 1분)')}</button></div>
  ${plan?`<div class="card"><div class="row sb"><h2>${esc(plan.title||'나의 주간 루틴')}</h2><span class="xs muted">${ago(R.generatedAt)} · ${R.generatedBy==='admin'?'트레이너':'회원'} 생성</span></div><p class="sm">${esc(plan.summary||'')}</p>
- ${(plan.days||[]).map(day=>{const isT=String(day.day||'').startsWith(dw);return `<div class="day ${isT?'today':''}"><div class="row sb"><div class="row"><b style="font-size:19px">${esc(day.day)}</b><span class="chip p">${esc(day.focus||'')}</span>${isT?'<span class="chip r">오늘</span>':''}</div><span class="xs muted">${esc(day.minutes?day.minutes+'분':'')}</span></div>
+ ${(plan.days||[]).map((day,di)=>{const isT=String(day.day||'').startsWith(dw);return `<div class="day ${isT?'today':''}"><div class="row sb"><div class="row"><b style="font-size:19px">${esc(day.day)}</b><span class="chip p">${esc(day.focus||'')}</span>${isT?'<span class="chip r">오늘</span>':''}</div><span class="xs muted">${esc(day.minutes?day.minutes+'분':'')}</span></div>
  ${day.warmup?`<div class="xs muted">🔥 워밍업 · ${esc(day.warmup)}</div>`:''}
- <table class="tbl"><tr><th>운동</th><th>세트×횟수</th><th>무게</th><th>휴식</th></tr>${(day.exercises||[]).map(e=>`<tr><td><span class="exn" data-a="exOpen" data-n="${esc(e.name)}">${esc(e.name)}</span>${e.tip?`<div class="xs muted">${esc(e.tip)}</div>`:''}</td><td class="num">${esc(e.sets)}×${esc(e.reps)}</td><td class="num">${esc(e.weight||'-')}</td><td class="xs">${esc(e.rest||'')}</td></tr>`).join('')}</table>
+ ${(day.exercises||[]).map((e,ei)=>rlEx(mid,di,ei,e)).join('')}
  ${day.cardio?`<div class="note">🏃 유산소 · ${esc(day.cardio)}</div>`:''}${day.cooldown?`<div class="xs muted">🧘 마무리 · ${esc(day.cooldown)}</div>`:''}
  <button class="btn ${isT?'grad':'soft'} full" data-a="sesStart" data-m="${mid}" data-day="${esc(day.day)}">${ic('timer',16)} 이 루틴으로 운동 시작</button></div>`}).join('')}
  ${plan.progression?`<div class="sec"><h4>점진적 과부하 계획</h4><p class="sm">${esc(plan.progression)}</p></div>`:''}${plan.cautions?.length?`<div class="sec"><h4>주의사항</h4>${ul(plan.cautions)}</div>`:''}</div>`:''}`}
+// ---- AI 루틴 안에서 바로 기록: 추천과 별개로 실제 무게·횟수 ----
+const rlK=(mid,di,ei,si,f)=>`rl_${mid}_${di}_${ei}_${si}_${f}`;
+const numOf=v=>{const m=String(v||'').match(/(\d+(?:\.\d+)?)/);return m?m[1]:''};
+function rlEx(mid,di,ei,e){const n=Math.min(10,Math.max(1,parseInt(e.sets)||3));const tw=md(mid).wlogs.find(w=>w.date===today());const saved=(tw?.entries||[]).find(x=>x.name===e.name);const ss=saved?.sets||(saved?[...Array(saved.s||1)].map(()=>({w:saved.w,r:saved.r})):[]);
+ const rw=numOf(e.weight),rr=numOf(e.reps);
+ return `<div class="rlx"><div class="row sb nw"><span class="exn b" data-a="exOpen" data-n="${esc(e.name)}">${esc(e.name)}</span>${saved?'<span class="chip g xs">오늘 기록됨</span>':''}</div>
+ <div class="rlrec">추천 ${esc(e.sets)}세트 × ${esc(e.reps)}회${e.weight?` · ${esc(e.weight)}`:''}${e.rest?` · 휴식 ${esc(e.rest)}`:''}</div>${e.tip?`<div class="xs muted">${esc(e.tip)}</div>`:''}
+ <div class="rlsets">${[...Array(n)].map((_,si)=>{const sv=ss[si]||{};return `<div class="rls"><span class="xs muted b">${si+1}세트</span><label><input class="inp" type="number" inputmode="decimal" placeholder="${rw||'kg'}" data-f="${rlK(mid,di,ei,si,'w')}" value="${esc(fv(rlK(mid,di,ei,si,'w'),sv.w||''))}"><i>kg</i></label><label><input class="inp" type="number" inputmode="numeric" placeholder="${rr||'회'}" data-f="${rlK(mid,di,ei,si,'r')}" value="${esc(fv(rlK(mid,di,ei,si,'r'),sv.r||''))}"><i>회</i></label></div>`}).join('')}</div>
+ <button class="btn sm ${saved?'soft':'pri'}" data-a="rlSave" data-m="${mid}" data-di="${di}" data-ei="${ei}" ${dis('rl'+mid+di+ei)}>${bz('rl'+mid+di+ei,saved?'기록 수정':'기록 저장','…')}</button></div>`}
+A.rlSave=({m:mid,di,ei})=>busy('rl'+mid+di+ei,async()=>{const day=(md(mid).routine?.plan?.days||[])[+di];const e=day?.exercises?.[+ei];if(!e)return;const n=Math.min(10,Math.max(1,parseInt(e.sets)||3));
+ const tw=md(mid).wlogs.find(w=>w.date===today());const prev=(tw?.entries||[]).find(x=>x.name===e.name);const ps=prev?.sets||[];
+ const sets=[...Array(n)].map((_,si)=>{const w=S.f[rlK(mid,di,ei,si,'w')]??ps[si]?.w??'';const r=S.f[rlK(mid,di,ei,si,'r')]??ps[si]?.r??'';return {w:+w||0,r:+r||0}}).filter(x=>x.w||x.r);
+ if(!sets.length)throw new Error('무게나 횟수를 한 세트 이상 입력해주세요.');
+ const top=sets.reduce((a,b)=>epley(b.w,b.r)>epley(a.w,a.r)?b:a);const entries=[...(tw?.entries||[])];const en={id:prev?.id||uid(),name:e.name,w:top.w,r:top.r,s:sets.length,rm:Math.max(...sets.map(x=>epley(x.w,x.r))),sets,memo:'AI 루틴에서 기록',at:Date.now()};
+ const k=entries.findIndex(x=>x.name===e.name);if(k>=0)entries[k]=en;else entries.push(en);
+ await put('wlogs',`${mid}_${today()}`,{...(tw||{}),memberId:mid,date:today(),entries},logo('workout',`${nm(mid)} 운동 기록: ${e.name} ${sets.map(x=>`${x.w}kg×${x.r}`).join(', ')}`));
+ for(let si=0;si<n;si++){delete S.f[rlK(mid,di,ei,si,'w')];delete S.f[rlK(mid,di,ei,si,'r')]}toast('기록했어요 💪')});
+// 운동 사전: 내 운동 기록 (간단히)
+function myExLog(e){const u=S.user;if(!u)return'';const mid=admin()?S.selMember:(S.viewAs||u.id);if(!mid||!S.members[mid]||S.members[mid].role==='admin')return'';
+ const rows=md(mid).wlogs.flatMap(w=>(w.entries||[]).filter(x=>x.name===e.n||(findEx(x.name)||{}).id===e.id).map(x=>({d:w.date,x}))).slice(0,5);
+ if(!rows.length)return `<div class="card flat mylog"><b class="sm">📒 ${admin()?esc(nm(mid))+'님':'내'} 운동 기록</b><div class="xs muted" style="margin-top:4px">아직 기록이 없어요. AI 루틴에서 무게와 횟수를 입력하면 여기에 쌓여요.</div></div>`;
+ const best=Math.max(...rows.map(r=>+r.x.rm||epley(+r.x.w||0,+r.x.r||0)));
+ return `<div class="card flat mylog"><div class="row sb"><b class="sm">📒 ${admin()?esc(nm(mid))+'님':'내'} 운동 기록</b>${best?`<span class="xs muted">최고 1RM 약 ${Math.round(best)}kg</span>`:''}</div>${rows.map(({d,x})=>`<div class="mlr"><span class="xs muted">${fmtD(d)}</span><span class="sm num">${x.sets&&x.sets.length?x.sets.map(t=>`${t.w}kg×${t.r}`).join(' · '):`${x.w}kg×${x.r}회${x.s?` × ${x.s}세트`:''}`}</span></div>`).join('')}</div>`}
 function exDatalist(){return `<datalist id="exlist">${allEx().map(e=>`<option value="${esc(e.n)}">`).join('')}</datalist>`}
 A.blAdd=async({m:mid})=>{const n=(S.f.bl_n||'').trim();if(!n)return toast('종목을 입력해주세요');const part=S.f.bl_p||blGuess(n);const R=md(mid).routine||{};await put('routines',mid,{...R,memberId:mid,baseline:[...(R.baseline||[]),{name:n,part,w:+S.f.bl_w||0,r:+S.f.bl_r||0,s:+S.f.bl_s||0,memo:S.f.bl_m||''}]},logo('workout',`${nm(mid)} 기본 운동 정보: ${n} ${S.f.bl_w||0}kg×${S.f.bl_r||0}`));{const keep=S.f.bl_p;clearF('bl_');if(keep)S.f.bl_p=keep}render()};
 A.blDel=async({m:mid,i})=>{const R=md(mid).routine||{};const baseline=[...(R.baseline||[])];baseline.splice(+i,1);await put('routines',mid,{...R,memberId:mid,baseline})};
@@ -311,6 +334,7 @@ function exDetail(e){const L=S.exlib[e.id]||{};const adm=admin();const media=L.m
  const allTxt=[e.a,...(e.p||[]).concat(e.s||[]).map(k=>MUS[k]?.fn||''),...(e.st||[]),...(e.c||[]),L.notes||''].join(' ');const terms=termsIn(allTxt);
  return `${mh(esc(e.n))}${exThumb(e,true)}
  <div class="row sb"><div class="row" style="gap:6px"><span class="chip p">${esc(e.cat)}</span>${e.eq?`<span class="chip">${esc(e.eq)}</span>`:''}<span class="xs muted">${esc(e.en||'')}</span></div>${p&&p.art?`<span class="xs muted">${EXCARD[e.id]?'주황색':'빨간색'} = 주로 쓰는 근육</span>`:''}</div>
+ ${myExLog(e)}
  ${exCard(e)}
  ${adm?`<div class="row"><label class="btn sm soft">${S.busy['exp'+e.id]?'<span class="spin"></span> 올리는 중…':ic('cam',14)+' 대표 사진 바꾸기'}<input type="file" hidden accept="image/*" data-file="exPhotoUp" data-id="${e.id}"></label>${L.photo?`<button class="btn sm ghost" data-a="exPhotoReset" data-id="${e.id}">기본 그림으로</button>`:''}</div>`:''}
  <div class="seg"><button class="${tab==='how'?'on':''}" data-a="exTab" data-v="how">동작 방법</button><button class="${tab==='ana'?'on':''}" data-a="exTab" data-v="ana">🧬 해부학</button><button class="${tab==='term'?'on':''}" data-a="exTab" data-v="term">📖 용어 ${terms.length||''}</button></div>
