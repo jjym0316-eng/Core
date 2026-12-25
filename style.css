@@ -307,3 +307,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 @media(max-width:699px){.modal.full{position:fixed;inset:0;width:100%;max-width:none;height:auto;max-height:none;border-radius:0;animation:none}}
 .xfix{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:70;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(15,18,35,.82);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .modal.full:has(.xfix) .mh .ib{visibility:hidden}
+/* 워터마크: 옅고 작게, 터치에는 영향 없음 */
+#wm{position:fixed;inset:0;z-index:88;pointer-events:none;background-repeat:repeat;background-size:250px 160px;opacity:.07}
+[data-theme=dark] #wm{opacity:.09}
+/* 그림 길게 눌러 저장 막기 */
+img,video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+/* 앱 전환 화면 가리기 */
+html.shield #app,html.shield #modal{filter:blur(18px);transition:none}
+@media print{#app,#modal{display:none!important}}

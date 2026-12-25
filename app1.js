@@ -442,3 +442,24 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
  window.addEventListener('pageshow',()=>{if(big())reset()});
  setTimeout(()=>{if(big())reset()},800);
 })();
+
+// ---------- 유출 방지: 워터마크 · 이미지 저장 막기 · 앱 전환 가리기 ----------
+(function(){
+ const X=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let wm=null,wk='';
+ function tile(name,id){const t=`${X(name)}${id?' · '+X(id):''}`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="160"><g transform="rotate(-24 125 80)" font-family="-apple-system,Pretendard,sans-serif" fill="#7a7f99"><g transform="translate(46 70) scale(.25)"><rect width="64" height="64" rx="18" fill="#7a7f99"/><path d="M43.5 21.5 A15 15 0 1 0 43.5 42.5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="32" r="5.2" fill="#fff"/></g><text x="66" y="80" font-size="11" font-weight="700">Core</text><text x="46" y="95" font-size="10">${t}</text></g></svg>`;
+  return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'}
+ function upd(){const u=S.user;const k=u?(u.id+'|'+u.name+'|'+(u.loginId||'')):'';if(k===wk)return;wk=k;
+  if(!u){if(wm)wm.style.display='none';return}
+  if(!wm){wm=document.createElement('div');wm.id='wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm)}
+  wm.style.display='';wm.style.backgroundImage=tile(u.name,u.loginId)}
+ const _r=render;render=function(){_r();try{upd()}catch(e){}};
+ // 그림 길게 눌러 저장·공유 막기, 오른쪽 클릭 막기
+ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+ document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+ // 앱을 나가거나 앱 전환 화면에서 내용 가리기
+ const hide=()=>document.documentElement.classList.add('shield'),show=()=>document.documentElement.classList.remove('shield');
+ document.addEventListener('visibilitychange',()=>document.hidden?hide():show());
+ window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);window.addEventListener('focus',show);
+})();
