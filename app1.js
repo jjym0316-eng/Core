@@ -438,7 +438,12 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
   t0={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
  document.addEventListener('touchmove',e=>{if(t0&&e.touches.length>1)t0=null},{passive:true});
  document.addEventListener('touchend',e=>{if(!t0)return;const p=e.changedTouches[0];const dx=p.clientX-t0.x,dy=p.clientY-t0.y,dt=Date.now()-t0.t;t0=null;
-  if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.5&&dt<700){const sel=window.getSelection&&String(window.getSelection());if(sel)return;if(window.coreBack()){const m=$('main')||document.body;m.classList.remove('swL','swR');void m.offsetWidth;m.classList.add(dx>0?'swR':'swL');setTimeout(()=>m.classList.remove('swL','swR'),260)}}},{passive:true});
+  if(Math.abs(dx)>45&&Math.abs(dy)<Math.abs(dx)*.7&&dt<900){const sel=window.getSelection&&String(window.getSelection());if(sel)return;
+   const anim=()=>{const m=$('main')||document.body;m.classList.remove('swL','swR');void m.offsetWidth;m.classList.add(dx>0?'swR':'swL');setTimeout(()=>m.classList.remove('swL','swR'),260)};
+   if(dlgOpen())return;if(S.modal){closeModal();return}
+   // 옆 탭으로 이동: 오른쪽→왼쪽 = 다음 탭, 왼쪽→오른쪽 = 이전 탭
+   const bs=[...document.querySelectorAll('nav.bot button[data-t]')];const cur=bs.findIndex(b=>b.dataset.t===S.tab);
+   const nx=cur<0?-1:cur+(dx<0?1:-1);if(nx>=0&&nx<bs.length){bs[nx].click();window.scrollTo(0,0);setTimeout(anim,0)}}},{passive:true});
  // 아이폰 화면 끝에서 미는 기본 뒤로가기(검은 화면) 막기
  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  document.addEventListener('touchstart',e=>{if(!IOS||e.touches.length!==1)return;const x=e.touches[0].clientX;if(x<18&&!e.target.closest('input,textarea,select,button,a,label,[data-a]'))e.preventDefault()},{passive:false});
