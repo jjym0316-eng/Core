@@ -30,16 +30,23 @@ function mealSlot(mid,date,meal,[k,l,e],adm){const s=meal?.slots?.[k]||{};const 
  ${adm?`<div class="row nw"><button class="btn sm ${rv.ok?'pri':''}" data-a="mealLike" data-m="${mid}" data-d="${date}" data-s="${k}" aria-label="칭찬">👍</button><input class="inp" style="padding:8px 10px;font-size:14px" placeholder="코멘트" data-f="rv_${bk}" value="${esc(fv('rv_'+bk,rv.comment||''))}"><button class="btn sm" data-a="mealCmt" data-m="${mid}" data-d="${date}" data-s="${k}">저장</button></div>`
  :`<div class="row"><button class="btn sm soft" data-a="foodPick" data-m="${mid}" data-d="${date}" data-s="${k}">${ic('plus',14)} 음식</button>${s.photo?`<label class="btn sm ghost">${ic('cam',14)} 사진 변경<input type="file" accept="image/*" hidden data-file="mealPhoto" data-m="${mid}" data-d="${date}" data-s="${k}"></label>`:''}</div>`}</div>`}
 // ---- 식단 사진 AI 분석 ----
-const NUTRI_PROMPT=(label,plan)=>`이 사진은 회원의 ${label} 식사다. 사진에 보이는 음식을 하나씩 알아보고 각 음식의 양(그램 또는 1인분 단위)을 사진에서 추정한 뒤 영양 성분을 계산하라. 한국 음식은 한국 영양 성분 기준으로 추정한다.${plan?` 회원의 하루 목표는 ${plan.kcal||'?'}kcal${plan.rules&&plan.rules.length?`, 식단 규칙: ${plan.rules.slice(0,5).join(' / ')}`:''}.`:''}
+const NUTRI_PROMPT=(label,plan,hint)=>`이 사진은 한국에 사는 회원의 ${label} 식사다. 음식을 정확히 알아보는 것이 가장 중요하다.
+${hint?`★ 회원이 직접 알려준 실제 음식: "${hint}". 이 정보가 사진 판단보다 우선한다. 이 음식 이름을 그대로 쓰고, 사진에서는 양만 추정하라. 회원이 말하지 않은 음식이 사진에 분명히 더 보이면 추가하라.
+`:''}음식을 알아볼 때 지킬 것:
+1) 먼저 사진을 자세히 관찰한다: 색, 질감, 모양, 국물 유무, 소스·양념 색, 그릇·포장 용기, 수저, 포장지·라벨의 글씨.
+2) 겉모양이 비슷한 음식을 서로 비교해서 가장 그럴듯한 것을 고른다. 예: 잡곡밥/현미밥/흑미밥, 김치찌개/부대찌개/순두부찌개, 닭가슴살/두부/생선살, 고구마/단호박, 제육볶음/불고기/닭갈비, 떡볶이/라볶이, 요거트/두유/우유, 오트밀/죽, 샐러드 드레싱 종류.
+3) 확실하지 않으면 지어내지 말고, 일반적인 이름(예: "찌개(김치찌개 추정)")으로 쓰고 confidence를 낮춘다. 사진에 보이지 않는 음식은 절대 추가하지 않는다.
+4) 양은 그릇 크기와 수저·손 크기를 기준으로 추정한다. 한국 음식은 한국 영양 성분 기준으로 계산한다.${plan?`
+회원의 하루 목표는 ${plan.kcal||'?'}kcal${plan.rules&&plan.rules.length?`, 식단 규칙: ${plan.rules.slice(0,5).join(' / ')}`:''}.`:''}
 모든 숫자는 숫자형. 탄수화물·단백질·지방·당류·식이섬유는 g, 나트륨은 mg, 칼로리는 kcal.
-score(1~5)는 균형과 목표 적합도. good는 잘한 점 1~3개, improve는 개선 제안 1~3개(구체적으로, 대체 음식 포함), feedback은 칭찬을 섞은 1~2문장. confidence는 "높음"|"보통"|"낮음"(사진이 흐리거나 양을 알기 어려우면 낮음). 음식이 아니면 foods는 빈 배열.
-JSON: {"foods":[{"n":string,"amount":string,"k":number,"c":number,"p":number,"f":number,"sugar":number,"fiber":number,"na":number}],"total":{"kcal":number,"carbs":number,"protein":number,"fat":number,"sugar":number,"fiber":number,"sodium":number},"gl":"낮음"|"보통"|"높음","score":number,"good":[string],"improve":[string],"feedback":string,"confidence":string}`;
+score(1~5)는 균형과 목표 적합도. good는 잘한 점 1~3개, improve는 개선 제안 1~3개(구체적으로, 대체 음식 포함), feedback은 칭찬을 섞은 1~2문장. confidence는 "높음"|"보통"|"낮음"(음식 종류나 양이 헷갈리면 낮음). alt는 헷갈린 음식의 다른 후보 이름(없으면 빈 배열). 음식이 아니면 foods는 빈 배열.
+JSON: {"foods":[{"n":string,"amount":string,"k":number,"c":number,"p":number,"f":number,"sugar":number,"fiber":number,"na":number}],"total":{"kcal":number,"carbs":number,"protein":number,"fat":number,"sugar":number,"fiber":number,"sodium":number},"gl":"낮음"|"보통"|"높음","score":number,"good":[string],"improve":[string],"feedback":string,"confidence":string,"alt":[string]}`;
 async function runMealAI(mid,date,k){const s=md(mid).meals[date]?.slots?.[k];if(!s?.photo)return;const plan=activePlan(md(mid));const label=SLOTS.find(x=>x[0]===k)[1];
- const r=await ai(NUTRI_PROMPT(label,plan),{files:[s.photo],tier:'quick',kind:'meal'});if(!r||typeof r!=='object')throw new Error('분석 결과를 받지 못했어요. 다시 시도해주세요.');
+ const r=await ai(NUTRI_PROMPT(label,plan,s.hint||''),{files:[s.photo],kind:'meal'});if(!r||typeof r!=='object')throw new Error('분석 결과를 받지 못했어요. 다시 시도해주세요.');
  const foods=(Array.isArray(r.foods)?r.foods:[]).map(f=>({n:String(f.n||'음식'),amount:String(f.amount||''),k:+f.k||0,c:+f.c||0,p:+f.p||0,f:+f.f||0,sugar:+f.sugar||0,fiber:+f.fiber||0,na:+f.na||0}));
  const sum=key=>foods.reduce((a,f)=>a+(+f[key]||0),0);const t=r.total||{};
  const total={kcal:+t.kcal||sum('k'),carbs:+t.carbs||sum('c'),protein:+t.protein||sum('p'),fat:+t.fat||sum('f'),sugar:+t.sugar||sum('sugar'),fiber:+t.fiber||sum('fiber'),sodium:+t.sodium||sum('na')};
- const patch={ai:{v:2,foods,total,gl:r.gl||'',score:+r.score||0,good:(r.good||[]).slice(0,3),improve:(r.improve||[]).slice(0,3),feedback:String(r.feedback||''),confidence:String(r.confidence||''),at:Date.now(),photo:s.photo}};
+ const patch={ai:{v:2,foods,total,gl:r.gl||'',score:+r.score||0,good:(r.good||[]).slice(0,3),improve:(r.improve||[]).slice(0,3),feedback:String(r.feedback||''),confidence:String(r.confidence||''),alt:(Array.isArray(r.alt)?r.alt:[]).slice(0,4).map(String),hint:s.hint||'',at:Date.now(),photo:s.photo}};
  const cur=md(mid).meals[date]?.slots?.[k]||{};if(!(cur.foods||[]).length||(cur.foods||[]).every(f=>f.ai))patch.foods=foods.map(f=>({n:f.n,sv:f.amount||'AI 추정',k:f.k,c:f.c,p:f.p,f:f.f,q:1,ai:1}));
  await saveSlot(mid,date,k,patch)}
 function mealAIModal(){const {m:mid,d:date,s:k}=S.mv||{};const s=md(mid).meals[date]?.slots?.[k]||{};const A2=s.ai||{};const T=A2.total;const l=SLOTS.find(x=>x[0]===k)?.[1]||'';const bk=`ml_${mid}_${date}_${k}`;const running=S.busy['ai'+bk];
@@ -49,6 +56,7 @@ function mealAIModal(){const {m:mid,d:date,s:k}=S.mv||{};const s=md(mid).meals[d
  const lvl=(v,lo,hi)=>v>=hi?'<span class="chip r xs">높음</span>':v<=lo?'<span class="chip g xs">낮음</span>':'<span class="chip xs">보통</span>';
  return `${mh(`${l} 음식 분석`)}<img class="mvph" src="${fileUrl(s.photo)}" alt="${l} 사진">
  <div class="row sb"><div><span class="big num">${Math.round(T.kcal)}</span><span class="muted"> kcal</span></div><div style="text-align:right">${A2.score?`<div style="color:#F5A524;font-size:18px">${'★'.repeat(Math.max(0,Math.min(5,A2.score)))}<span style="opacity:.25">${'★'.repeat(5-Math.max(0,Math.min(5,A2.score)))}</span></div>`:''}<div class="xs muted">사진 기반 추정 · 정확도 ${esc(A2.confidence||'보통')}</div></div></div>
+ <div class="card flat mfix"><b class="sm">🤔 음식이 다르게 나왔나요?</b>${A2.alt&&A2.alt.length?`<div class="xs muted" style="margin-top:2px">다른 후보: ${A2.alt.slice(0,4).map(esc).join(', ')}</div>`:''}<div class="row nw" style="margin-top:8px"><input class="inp" style="padding:9px 11px" placeholder="실제 음식 (예: 김치볶음밥, 계란후라이 1개)" data-f="mvfix" value="${esc(fv('mvfix',s.hint||''))}"><button class="btn sm pri" data-a="mealFix" ${running?'disabled':''}>다시 분석</button></div><div class="xs muted" style="margin-top:4px">알려주신 음식 이름으로 다시 계산해요. (하루 분석 횟수에 포함돼요)</div></div>
  <div class="mbar" aria-hidden="true">${kc.map(([,g,m,c])=>`<i style="width:${g*m/ks*100}%;background:${c}"></i>`).join('')}</div>
  <div class="g3">${kc.map(([n,g,m,c])=>`<div class="stat"><div class="l"><span class="dot" style="background:${c}"></span>${n}</div><div class="v num">${Math.round(g)}<small class="xs">g</small></div><div class="xs muted num">${Math.round(g*m)}kcal · ${Math.round(g*m/ks*100)}%</div></div>`).join('')}</div>
  <div class="g3">${[['당류',T.sugar,'g',lvl(T.sugar,10,25)],['식이섬유',T.fiber,'g',T.fiber>=8?'<span class="chip g xs">충분</span>':T.fiber<3?'<span class="chip r xs">부족</span>':'<span class="chip xs">보통</span>'],['나트륨',T.sodium,'mg',lvl(T.sodium,600,1500)]].map(([n,v,u,c])=>`<div class="stat"><div class="l">${n}</div><div class="v num">${Math.round(v||0)}<small class="xs">${u}</small></div><div>${c}</div></div>`).join('')}</div>
@@ -61,6 +69,7 @@ function mealAIModal(){const {m:mid,d:date,s:k}=S.mv||{};const s=md(mid).meals[d
  <button class="btn ghost full" data-a="mealReAI" ${dis('ai'+bk)}>${bz('ai'+bk,ic('refresh',15)+' 다시 분석','분석 중…')}</button>`}
 mealAIModal.live=true;
 A.mealView=d=>{S.mv={m:d.m,d:d.d,s:d.s};S.mvErr='';openModal(mealAIModal);const s=md(d.m).meals[d.d]?.slots?.[d.s]||{};const A2=s.ai||{};if(!A2.total||A2.v!==2||(A2.photo&&A2.photo!==s.photo))A.mealReAI()};
+A.mealFix=async()=>{const {m,d,s:k}=S.mv||{};if(!m)return;const h=(S.f.mvfix||'').trim();if(!h)return toast('실제 음식 이름을 적어주세요');await saveSlot(m,d,k,{hint:h.slice(0,120)});return A.mealReAI()};
 A.mealReAI=()=>{const {m,d,s}=S.mv||{};if(!m)return;const bk=`ml_${m}_${d}_${s}`;S.mvErr='';return busy('ai'+bk,async()=>{try{await runMealAI(m,d,s)}catch(e){S.mvErr=e.message||'분석하지 못했어요.';throw e}finally{if(S.modal)renderModal()}})};
 A.dietDay=({v})=>{S.dietDate=addDays(S.dietDate||today(),+v);render()};A.dietGo=({d})=>{S.dietDate=d;render()};
 async function saveSlot(mid,date,k,patch,log){const cur=md(mid).meals[date];const slots={...(cur?.slots||{})};slots[k]={...(slots[k]||{}),...patch,at:Date.now()};await put('meals',`${mid}_${date}`,{...cur,memberId:mid,date,slots},log)}
