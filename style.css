@@ -290,3 +290,7 @@ body{touch-action:pan-y pinch-zoom}.pills,.seg,.wkts,.mo,[style*="overflow-x"]{t
 .btn.blk{display:flex;width:100%;justify-content:center;text-decoration:none}
 .cmtnew{border:1.5px solid #8B5CFF55}
 .cmtnew .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#FF5C7A;color:#fff;font-size:12px;font-weight:800;vertical-align:2px}
+.alb .albth{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.alb .albth img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px;background:#f4f4ef}
+.albview{display:flex;flex-direction:column;gap:12px}
+.albview img{width:100%;height:auto;border-radius:16px;display:block;background:#f4f4ef}

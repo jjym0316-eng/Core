@@ -198,9 +198,9 @@ function vList(l,key,adm){if(!l.length)return '<p class="empty">아직 등록된
 A.vPage=({k,v})=>{S.vpage={...(S.vpage||{}),[k]:+v};S.playV=null;render();const el=document.querySelector('.vlist');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})};
 A.vStop=()=>{S.playV=null;render()};
 A.vPlay=({id})=>{S.playV=id;render()};A.vOpen=({u})=>window.open(u,'_blank');
-function vMVideo(){const cur=subOf('video','exercise');const opts=[...Object.entries(VC),['mine','📹 내 자세 피드백']];
+function vMVideo(){const cur=subOf('video','exercise');const opts=[...Object.entries(VC).map(([k,l])=>k==='stretch'?[k,'스트레칭 영상']:[k,l]),['a_stretch','🧘 스트레칭'],['a_foam','🟦 폼롤러'],['mine','📹 내 자세 피드백']];
  return `<div class="pills">${opts.map(([k,l])=>`<button class="pill ${cur===k?'on':''}" data-a="sub" data-k="video" data-v="${k}">${l}</button>`).join('')}</div>
- ${cur==='mine'?formVidSec(me().id,false):vList(S.videos.filter(v=>v.cat===cur),'m_'+cur)}`}
+ ${cur==='a_stretch'?albumSec('stretch'):cur==='a_foam'?albumSec('foam'):cur==='mine'?formVidSec(me().id,false):vList(S.videos.filter(v=>v.cat===cur),'m_'+cur)}`}
 function formVidSec(mid,adm){const l=S.formvids.filter(v=>!mid||v.memberId===mid);
  return `${!adm?`<div class="card tint1"><h3>📹 운동 영상 올리고 피드백 받기</h3><p class="sm muted">혼자 운동하는 모습을 찍어 올리면 트레이너가 자세를 보고 코멘트해 드려요. (최대 50MB · 15~30초 권장)</p>
  <input class="inp" placeholder="제목 (예: 스쿼트 60kg 자세 봐주세요)" data-f="fv_title" value="${esc(fv('fv_title'))}"><input class="inp" placeholder="궁금한 점 (선택)" data-f="fv_note" value="${esc(fv('fv_note'))}">
@@ -361,7 +361,7 @@ A.abType=({v})=>{S.f.ab_type=v;renderModal()};
 A.abSave=async()=>{if(!S.f.ab_mem||!S.f.ab_t||!S.f.ab_d)return toast('날짜, 시간, 회원을 선택해주세요');await act('book',{memberId:S.f.ab_mem,date:S.f.ab_d,time:S.f.ab_t,type:S.f.ab_type||'lesson',memo:S.f.ab_memo||''});clearF('ab_');closeModal();toast('예약을 추가했어요')};
 // ---- 콘텐츠 ----
 function vAContent(){const cur=subOf('content','video');const nv=S.formvids.filter(v=>v.status!=='reviewed').length;
- return `<h1>콘텐츠</h1>${seg('content',[['video','정보 영상'],['lib','운동 사전'],['fv',`회원 영상${nv?` ${nv}`:''}`],['notice','공지']],'video')}${cur==='lib'?libSec(true):cur==='fv'?formVidSec(null,true):cur==='notice'?noticeAdmin():videoAdmin()}`}
+ return `<h1>콘텐츠</h1>${seg('content',[['video','정보 영상'],['stretch','스트레칭'],['foam','폼롤러'],['lib','운동 사전'],['fv',`회원 영상${nv?` ${nv}`:''}`],['notice','공지']],'video')}${cur==='stretch'||cur==='foam'?albumSec(cur):cur==='lib'?libSec(true):cur==='fv'?formVidSec(null,true):cur==='notice'?noticeAdmin():videoAdmin()}`}
 function videoAdmin(){const vc=S.f.vf_cat||'exercise';const Y=S.yt||{};const added=new Set(S.videos.filter(v=>v.cat===vc).map(v=>ytId(v.url)).filter(Boolean));
  const vrow=v=>`<div class="ytv"><img src="${esc(v.thumb)}" alt="" loading="lazy"><div class="grow"><div class="sm b ytt">${esc(v.title)}</div><div class="xs muted">${v.channel?esc(v.channel)+' · ':''}${v.at?String(v.at).slice(0,10):''}</div></div>${added.has(v.id)?'<span class="chip g xs">추가됨</span>':`<button class="btn sm pri" data-a="ytAdd" data-id="${v.id}" ${dis('yta'+v.id)}>${bz('yta'+v.id,'추가','…')}</button>`}</div>`;
  const fmtN=n=>n==null?'':n>=10000?(n/10000).toFixed(n>=100000?0:1)+'만':n.toLocaleString();
@@ -569,3 +569,11 @@ function cmtBadge(){const m=me();if(!m||admin()&&!S.viewAs)return'';const l=newC
  return `<div class="card cmtnew"><div class="row sb"><h3>💬 새 코멘트 <span class="cnt">${l.length}</span></h3><button class="btn sm ghost" data-a="cmtAll">모두 읽음</button></div><div class="list">${l.slice(0,4).map(x=>`<div class="li tap" data-a="cmtGo" data-t="${x.t}" data-d="${x.d||''}" data-k="${x.k||''}" data-id="${x.id||''}" data-at="${x.at}"><span class="grow sm">${x.t==='meal'?`<b>${fmtD(x.d)}</b> `:''}${esc(x.txt).slice(0,90)}</span>${ic('right',16)}</div>`).join('')}</div>${l.length>4?`<p class="xs muted">외 ${l.length-4}개</p>`:''}</div>`}
 A.cmtGo=d=>{const mid=me().id;if(d.t==='meal'){markSeen(mid,'m_'+d.d+'_'+d.k,+d.at);S.dietDate=d.d;S.sub.diet='today';A.go({t:'diet'})}else{markSeen(mid,'v_'+d.id,+d.at);S.sub.video='mine';A.go({t:'video'})}};
 A.cmtAll=()=>{const mid=me().id;for(const x of newCmts(mid))markSeen(mid,x.t==='meal'?'m_'+x.d+'_'+x.k:'v_'+x.id,x.at);render()};
+
+// ---------- 스트레칭 · 폼롤러 앨범 ----------
+const albSrc=n=>'album/'+n+'.webp?v='+(window.CORE_V||'');
+function albumSec(tab){const ck='alb_'+tab;const ch=S.sub[ck]||'lower';const l=ALBUMS.filter(a=>a.tab===tab&&a.ch===ch);
+ return `<div class="pills">${ALB_CH.map(([k,n])=>`<button class="pill ${ch===k?'on':''}" data-a="sub" data-k="${ck}" data-v="${k}">${n}</button>`).join('')}</div>
+ ${l.length?l.map(a=>`<div class="card tap alb" data-a="albOpen" data-id="${a.id}"><div class="albth">${a.imgs.slice(0,3).map(n=>`<img src="${albSrc(n)}" alt="" loading="lazy">`).join('')}</div><div class="row sb nw"><div class="grow"><b>${esc(a.title)}</b><div class="xs muted">${esc(a.sub||'')}</div></div><span class="chip">${a.imgs.length}장</span></div></div>`).join('')
+  :`<p class="empty">${ALB_CH.find(x=>x[0]===ch)[1]} ${tab==='foam'?'폼롤러':'스트레칭'} 자료는 준비 중이에요.</p>`}`}
+A.albOpen=({id})=>{const a=ALBUMS.find(x=>x.id===id);if(!a)return;openModal(()=>`${mh(a.title)}<div class="albview">${a.imgs.map((n,i)=>`<img src="${albSrc(n)}" alt="${esc(a.title)} ${i+1}" loading="${i<2?'eager':'lazy'}">`).join('')}</div>`,true)};
