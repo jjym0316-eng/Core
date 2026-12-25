@@ -434,15 +434,18 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
  const scrollX=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
  let t0=null;
  document.addEventListener('touchstart',e=>{if(e.touches.length!==1){t0=null;return}const p=e.touches[0],el=e.target;
-  if(p.clientX<22||p.clientX>innerWidth-22||el.closest('input,textarea,select,video,iframe,canvas,[contenteditable],.pills,.seg,.slg,[data-noswipe]')||scrollX(el)){t0=null;return}
+  if(el.closest('input,textarea,select,video,iframe,canvas,[contenteditable],.pills,.seg,.slg,[data-noswipe]')||scrollX(el)){t0=null;return}
   t0={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
  document.addEventListener('touchmove',e=>{if(t0&&e.touches.length>1)t0=null},{passive:true});
  document.addEventListener('touchend',e=>{if(!t0)return;const p=e.changedTouches[0];const dx=p.clientX-t0.x,dy=p.clientY-t0.y,dt=Date.now()-t0.t;t0=null;
   if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.5&&dt<700){const sel=window.getSelection&&String(window.getSelection());if(sel)return;window.coreBack()}},{passive:true});
+ // 아이폰 화면 끝에서 미는 기본 뒤로가기(검은 화면) 막기
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ document.addEventListener('touchstart',e=>{if(!IOS||e.touches.length!==1)return;const x=e.touches[0].clientX;if((x<18||x>innerWidth-18)&&!e.target.closest('input,textarea,select,button,a,label,[data-a]'))e.preventDefault()},{passive:false});
  // 두 손가락 확대 막기 (iOS)
  ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
  // 안드로이드 뒤로 버튼
- try{history.pushState({core:1},'');window.addEventListener('popstate',()=>{if(window.coreBack())history.pushState({core:1},'')})}catch(e){}
+ if(!IOS)try{history.pushState({core:1},'');window.addEventListener('popstate',()=>{if(window.coreBack())history.pushState({core:1},'')})}catch(e){}
 })();
 
 // ---------- 확대 강제 복귀 ----------
