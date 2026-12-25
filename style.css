@@ -417,3 +417,6 @@ nav.bot button.on{background:none;color:var(--pri)}
 [data-theme=dark] .zguide{color:#D5DAFF;background:#2B3170}
 [data-theme=dark] .day.today{background:#1A1F3D}
 [data-theme=dark] .btn.pri,[data-theme=dark] .abtn{background:linear-gradient(135deg,#5B63FF,#8B5CFF);color:#fff}
+/* 앨범 카드 테두리 띠: 종류별 색 */
+.rcard,.card.alb2{border:2.5px solid var(--bc,var(--line))}
+.rcard{box-shadow:0 4px 14px color-mix(in srgb,var(--bc,#000) 14%,transparent)}
