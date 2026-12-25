@@ -428,3 +428,17 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
  // 안드로이드 뒤로 버튼
  try{history.pushState({core:1},'');window.addEventListener('popstate',()=>{if(window.coreBack())history.pushState({core:1},'')})}catch(e){}
 })();
+
+// ---------- 확대 강제 복귀 ----------
+(function(){
+ const vm=document.querySelector('meta[name=viewport]');const C='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+ const reset=()=>{if(!vm)return;vm.setAttribute('content',C+',minimum-scale=1');setTimeout(()=>vm.setAttribute('content',C),60)};
+ const big=()=>window.visualViewport&&visualViewport.scale>1.02;
+ // 두 손가락 움직임 막기
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+ // 입력 끝나거나 화면이 확대된 채 남으면 원래 크기로
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(big())reset()},150));
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(big()&&!document.activeElement?.matches?.('input,textarea,select'))reset()});
+ window.addEventListener('pageshow',()=>{if(big())reset()});
+ setTimeout(()=>{if(big())reset()},800);
+})();
