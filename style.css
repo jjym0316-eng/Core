@@ -408,3 +408,12 @@ nav.bot button.on{background:none;color:var(--pri)}
 .rlx>.btn{align-self:flex-end}
 .mylog .mlr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .mylog .mlr:first-of-type{margin-top:6px}
+/* 다크 모드: 파란 글씨를 밝게 */
+[data-theme=dark]{--pri:#8F9BFF}
+[data-theme=dark] .rlrec{color:#D5DAFF;background:#2B3170}
+[data-theme=dark] .chip.p,[data-theme=dark] .tag,[data-theme=dark] .role{color:#D5DAFF;background:#2B3170}
+[data-theme=dark] .pc,[data-theme=dark] .lnk,[data-theme=dark] .seg button.on,[data-theme=dark] nav.bot button.on,[data-theme=dark] .hs b.pc{color:#A9B2FF}
+[data-theme=dark] .exn{color:var(--tx)}
+[data-theme=dark] .zguide{color:#D5DAFF;background:#2B3170}
+[data-theme=dark] .day.today{background:#1A1F3D}
+[data-theme=dark] .btn.pri,[data-theme=dark] .abtn{background:linear-gradient(135deg,#5B63FF,#8B5CFF);color:#fff}
