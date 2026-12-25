@@ -453,7 +453,7 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
  function upd(){const u=S.user;const k=u?(u.id+'|'+u.name+'|'+(u.loginId||'')):'';if(k===wk)return;wk=k;
   if(!u){if(wm)wm.style.display='none';return}
   if(!wm){wm=document.createElement('div');wm.id='wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm)}
-  wm.style.display='';wm.style.backgroundImage=tile(u.name,u.loginId)}
+  wm.style.display='';const T=tile(u.name,u.loginId);wm.style.backgroundImage=T+','+T}
  const _r=render;render=function(){_r();try{upd()}catch(e){}};
  // 그림 길게 눌러 저장·공유 막기, 오른쪽 클릭 막기
  document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
