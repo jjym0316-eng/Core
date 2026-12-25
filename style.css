@@ -324,3 +324,5 @@ html.shield #app,html.shield #modal{filter:blur(18px);transition:none}
 #wm{background-repeat:no-repeat,no-repeat;background-size:250px 160px,250px 160px;background-position:6% 30%,94% 74%;opacity:.12}
 [data-theme=dark] #wm{opacity:.14}
 html,body{overscroll-behavior-y:none}
+.zguide{background:var(--priS);color:var(--pri);font-size:15px;font-weight:700;padding:11px 14px;border-radius:14px;text-align:center}
+#zoomer .zhint{font-size:16px;font-weight:700;line-height:1.5;padding:12px 20px;border-radius:18px;background:rgba(255,255,255,.2);text-align:center;white-space:normal;width:max-content;max-width:90vw}

@@ -576,13 +576,13 @@ function albumSec(tab){const ck='alb_'+tab;const chs=ALB_CH.filter(([k])=>ALBUMS
  return `<div class="pills">${CH.map(([k,n])=>`<button class="pill ${ch===k?'on':''}" data-a="sub" data-k="${ck}" data-v="${k}">${n}</button>`).join('')}</div>
  ${l.length?l.map(a=>`<div class="card tap alb" data-a="albOpen" data-id="${a.id}"><div class="albth">${a.imgs.slice(0,3).map(n=>`<img src="${albSrc(n)}" alt="" loading="lazy">`).join('')}</div><div class="row sb nw"><div class="grow"><b>${esc(a.title)}</b><div class="xs muted">${esc(a.sub||'')}</div></div><span class="chip">${a.imgs.length}장</span></div></div>`).join('')
   :`<p class="empty">${ALB_CH.find(x=>x[0]===ch)[1]} ${tab==='foam'?'폼롤러':'스트레칭'} 자료는 준비 중이에요.</p>`}`}
-A.albOpen=({id})=>{const a=ALBUMS.find(x=>x.id===id);if(!a)return;openModal(()=>`${mh(a.title)}<p class="xs muted" style="margin:0">🔍 그림을 누르면 크게 확대해서 볼 수 있어요</p><div class="albview">${a.imgs.map((n,i)=>`<img src="${albSrc(n)}" alt="${esc(a.title)} ${i+1}" loading="${i<2?'eager':'lazy'}" data-a="zoomImg" data-src="${albSrc(n)}">`).join('')}</div><button class="xfix" data-a="closeModal" aria-label="닫기">${ic('x',22)}</button>`,true)};
+A.albOpen=({id})=>{const a=ALBUMS.find(x=>x.id===id);if(!a)return;openModal(()=>`${mh(a.title)}<div class="zguide">🔍 그림을 누르면 크게 확대해서 볼 수 있어요</div><div class="albview">${a.imgs.map((n,i)=>`<img src="${albSrc(n)}" alt="${esc(a.title)} ${i+1}" loading="${i<2?'eager':'lazy'}" data-a="zoomImg" data-src="${albSrc(n)}">`).join('')}</div><button class="xfix" data-a="closeModal" aria-label="닫기">${ic('x',22)}</button>`,true)};
 
 
 // ---------- 그림 확대 보기 (두 손가락 확대 · 끌어서 이동 · 두 번 눌러 확대) ----------
 A.zoomImg=({src})=>openZoom(src);
 function openZoom(src){closeZoom();const z=document.createElement('div');z.id='zoomer';z.setAttribute('data-noswipe','1');
- z.innerHTML=`<img alt="" draggable="false"><button class="xfix zx" aria-label="닫기">${ic('x',22)}</button><div class="zhint">두 손가락으로 벌려 확대 · 두 번 누르면 2.5배</div>`;
+ z.innerHTML=`<img alt="" draggable="false"><button class="xfix zx" aria-label="닫기">${ic('x',22)}</button><div class="zhint">👆 두 손가락으로 벌리면 확대<br>두 번 톡톡 누르면 2.5배</div>`;
  document.body.appendChild(z);const im=z.querySelector('img');im.src=src;
  let s=1,x=0,y=0,st=null,lastTap=0;
  const apply=()=>{im.style.transform=`translate(${x}px,${y}px) scale(${s})`};
@@ -598,6 +598,6 @@ function openZoom(src){closeZoom();const z=document.createElement('div');z.id='z
  z.addEventListener('touchend',e=>{if(e.touches.length===0){if(s<1.02){s=1;x=0;y=0;apply()}st=null}else if(e.touches.length===1){const t=e.touches[0];st={px:t.clientX,py:t.clientY,x,y}}});
  z.addEventListener('wheel',e=>{e.preventDefault();s=Math.min(5,Math.max(1,s*(e.deltaY<0?1.15:1/1.15)));if(s===1){x=0;y=0}clamp();apply()},{passive:false});
  z.querySelector('.zx').addEventListener('click',closeZoom);
- setTimeout(()=>{const h=z.querySelector('.zhint');if(h)h.style.opacity='0'},2200)}
+ setTimeout(()=>{const h=z.querySelector('.zhint');if(h)h.style.opacity='0'},4000)}
 function closeZoom(){const z=document.getElementById('zoomer');if(z)z.remove()}
 {const _b=window.coreBack;window.coreBack=function(){if(document.getElementById('zoomer')){closeZoom();return true}return _b()}}
