@@ -448,7 +448,7 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
  const X=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let wm=null,wk='';
  function tile(name,id){const t=`${X(name)}${id?' · '+X(id):''}`;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="160"><g transform="rotate(-24 125 80)" font-family="-apple-system,Pretendard,sans-serif" fill="#7a7f99"><g transform="translate(46 70) scale(.25)"><rect width="64" height="64" rx="18" fill="#7a7f99"/><path d="M43.5 21.5 A15 15 0 1 0 43.5 42.5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="32" r="5.2" fill="#fff"/></g><text x="66" y="80" font-size="11" font-weight="700">Core</text><text x="46" y="95" font-size="10">${t}</text></g></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="160"><g transform="rotate(-24 125 80)" font-family="-apple-system,Pretendard,sans-serif" fill="#7a7f99"><g transform="translate(46 70) scale(.25)"><rect width="64" height="64" rx="18" fill="#7a7f99"/><path d="M43.5 21.5 A15 15 0 1 0 43.5 42.5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="32" r="5.2" fill="#fff"/></g><g fill="#fff" opacity=".9"><text x="66.6" y="80.6" font-size="11" font-weight="700">Core</text><text x="46.6" y="95.6" font-size="10">${t}</text></g><text x="66" y="80" font-size="11" font-weight="700">Core</text><text x="46" y="95" font-size="10">${t}</text></g></svg>`;
   return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'}
  function upd(){const u=S.user;const k=u?(u.id+'|'+u.name+'|'+(u.loginId||'')):'';if(k===wk)return;wk=k;
   if(!u){if(wm)wm.style.display='none';return}

@@ -309,7 +309,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .modal.full:has(.xfix) .mh .ib{visibility:hidden}
 /* 워터마크: 옅고 작게, 터치에는 영향 없음 */
 #wm{position:fixed;inset:0;z-index:88;pointer-events:none;background-repeat:repeat;background-size:250px 160px;opacity:.07}
-[data-theme=dark] #wm{opacity:.09}
+[data-theme=dark] #wm{opacity:.11}
 /* 그림 길게 눌러 저장 막기 */
 img,video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 /* 앱 전환 화면 가리기 */
