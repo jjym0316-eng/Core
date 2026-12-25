@@ -319,7 +319,8 @@ html.shield #app,html.shield #modal{filter:blur(18px);transition:none}
 #zoomer img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none}
 #zoomer .zx{z-index:2}
 #zoomer .zhint{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.14);color:#fff;font-size:13px;padding:8px 14px;border-radius:99px;white-space:nowrap;transition:opacity .4s;pointer-events:none}
-.albview img{cursor:zoom-in}
+.albview img{cursor:pointer}
 /* 워터마크 2개만: 왼쪽 위쪽 중간, 오른쪽 아래쪽 */
 #wm{background-repeat:no-repeat,no-repeat;background-size:250px 160px,250px 160px;background-position:6% 30%,94% 74%;opacity:.12}
 [data-theme=dark] #wm{opacity:.14}
+html,body{overscroll-behavior-y:none}
