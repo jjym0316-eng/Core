@@ -401,3 +401,30 @@ function blSec(mid,adm,base){PART['bl'+mid]=()=>blGroups(mid,adm,(md(mid).routin
  <div class="fg4"><input class="inp" list="exlist" placeholder="종목" data-f="bl_n" value="${esc(fv('bl_n'))}"><input class="inp" type="number" inputmode="decimal" placeholder="kg" data-f="bl_w" value="${esc(fv('bl_w'))}"><input class="inp" type="number" inputmode="numeric" placeholder="회" data-f="bl_r" value="${esc(fv('bl_r'))}"><input class="inp" type="number" inputmode="numeric" placeholder="세트" data-f="bl_s" value="${esc(fv('bl_s'))}"></div><input class="inp" placeholder="메모 (예: 그립 넓게, 어깨 통증 주의)" data-f="bl_m" value="${esc(fv('bl_m'))}"><button class="btn soft full" data-a="blAdd" data-m="${mid}">${ic('plus',16)} ${selP?selP+' ':''}운동 정보 추가</button>${exDatalist()}`:''}</div>`}
 A.blTog=({k})=>{S.blOpen={...(S.blOpen||{}),[k]:!(S.blOpen||{})[k]};render()};
 A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
+
+// ---------- 뒤로 가기: 옆으로 밀기 제스처 · 안드로이드 뒤로 버튼 ----------
+(function(){
+ const key=()=>JSON.stringify([S.tab,S.sub,S.selMember||null,S.dietDate||null,S.wlDate||null]);
+ let stack=[],last=null,lastVA=null,goingBack=false;
+ const _r=render;render=function(){_r();if(!S.user){stack=[];last=null;return}if(S.viewAs!==lastVA){stack=[];last=null;lastVA=S.viewAs}const k=key();if(last&&k!==last&&!goingBack){stack.push(last);if(stack.length>50)stack.shift()}last=k;goingBack=false};
+ const dlgOpen=()=>{const d=$('#dlg');return d&&d.children.length};
+ window.coreBack=function(){
+  if(dlgOpen())return true;
+  if(S.modal){closeModal();return true}
+  if(stack.length){const st=JSON.parse(stack.pop());goingBack=true;S.tab=st[0];S.sub=st[1]||{};S.selMember=st[2];S.dietDate=st[3];S.wlDate=st[4];window.scrollTo(0,0);render();return true}
+  if(S.user&&S.tab!=='home'){S.tab='home';S.selMember=null;window.scrollTo(0,0);render();return true}
+  return false};
+ // 옆으로 밀기 (왼→오, 오→왼 모두)
+ const scrollX=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+ let t0=null;
+ document.addEventListener('touchstart',e=>{if(e.touches.length!==1){t0=null;return}const p=e.touches[0],el=e.target;
+  if(p.clientX<22||p.clientX>innerWidth-22||el.closest('input,textarea,select,video,iframe,canvas,[contenteditable],.pills,.seg,.slg,[data-noswipe]')||scrollX(el)){t0=null;return}
+  t0={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(t0&&e.touches.length>1)t0=null},{passive:true});
+ document.addEventListener('touchend',e=>{if(!t0)return;const p=e.changedTouches[0];const dx=p.clientX-t0.x,dy=p.clientY-t0.y,dt=Date.now()-t0.t;t0=null;
+  if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.5&&dt<700){const sel=window.getSelection&&String(window.getSelection());if(sel)return;window.coreBack()}},{passive:true});
+ // 두 손가락 확대 막기 (iOS)
+ ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+ // 안드로이드 뒤로 버튼
+ try{history.pushState({core:1},'');window.addEventListener('popstate',()=>{if(window.coreBack())history.pushState({core:1},'')})}catch(e){}
+})();

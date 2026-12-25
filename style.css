@@ -294,3 +294,12 @@ body{touch-action:pan-y pinch-zoom}.pills,.seg,.wkts,.mo,[style*="overflow-x"]{t
 .alb .albth img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px;background:#f4f4ef}
 .albview{display:flex;flex-direction:column;gap:12px}
 .albview img{width:100%;height:auto;border-radius:16px;display:block;background:#f4f4ef}
+/* 화면 크기 고정: 입력칸 확대·더블탭 확대 방지 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+@media (pointer:coarse){input,select,textarea,.inp{font-size:16px!important}}
+/* 전체 화면 창: 노치 아래로 헤더·닫기 버튼 */
+.modal.full{padding-top:0}
+.modal.full .mh{top:0;margin:0 -18px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;box-shadow:0 1px 0 var(--line)}
+.modal.full .mh .ib{width:42px;height:42px;border-radius:50%;background:var(--tx);color:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.albclose{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;margin-top:16px}
+.albclose button{pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
