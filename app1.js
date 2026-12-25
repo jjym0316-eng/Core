@@ -453,6 +453,11 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
  if(!IOS)try{history.pushState({core:1},'');window.addEventListener('popstate',()=>{if(window.coreBack())history.pushState({core:1},'')})}catch(e){}
 })();
 
+// ---------- 복사 막기 ----------
+(function(){const ok=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
+ ['copy','cut','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!ok(e))e.preventDefault()}));
+ document.addEventListener('selectionchange',()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,[contenteditable]'))return;const s=getSelection();if(s&&!s.isCollapsed)s.removeAllRanges()})})();
+
 // ---------- 확대 강제 복귀 ----------
 (function(){
  const vm=document.querySelector('meta[name=viewport]');const C='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
