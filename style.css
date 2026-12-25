@@ -344,3 +344,42 @@ html,body{overscroll-behavior-y:none}
 nav.bot{left:0;right:0;bottom:0;max-width:none;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 96%,transparent)}
 nav.bot button.on{background:none;color:var(--pri)}
 .word{background:none;color:var(--pri);-webkit-text-fill-color:currentColor}
+
+/* ===== 시안 구조: 파란 머리띠 + 겹쳐 올라오는 카드 ===== */
+.top.blue{background:var(--pri);backdrop-filter:none;-webkit-backdrop-filter:none}
+.top.blue .word{color:#fff}
+.top.blue .ib{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.top.blue .role{background:rgba(255,255,255,.2);color:#fff}
+.top.blue .vabtn{background:rgba(255,255,255,.2)}
+.hband{background:var(--pri);color:#fff;margin:-6px -18px 0;padding:8px 22px 70px}
+.hband .hdate{font-size:14px;opacity:.9}
+.hband h1{color:#fff;font-size:24px;font-weight:900;line-height:1.35;letter-spacing:-.03em;margin-top:4px}
+.shell>.hband+.card.hcard{margin-top:-52px;position:relative;box-shadow:0 8px 24px rgba(17,24,39,.08)}
+.hsearch{width:100%;display:flex;align-items:center;gap:10px;border:0;background:var(--card2);border-radius:12px;padding:13px 14px;color:var(--mu);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px;margin-top:16px}
+.qi{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--tx);cursor:pointer;padding:0}
+.qic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center}
+[data-theme=dark] .qic{filter:brightness(.82) saturate(1.1)}
+.bkc{display:flex;align-items:center;gap:14px}
+.bkd{flex:none;width:58px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.bkn{font-size:26px;font-weight:900;line-height:1.1}
+.bkt{font-size:18px;font-weight:800;margin-top:3px}
+.mbar{height:8px;border-radius:99px;background:var(--priS);margin:12px 0 4px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}.mrow:last-child{border-bottom:0}
+.mck{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:#fff}.mck.on{background:var(--pri)}
+.lnk{border:0;background:none;color:var(--pri);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px 4px;scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+.rcard{flex:none;width:200px;border:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden;text-align:left;font:inherit;color:var(--tx);cursor:pointer;box-shadow:var(--sh)}
+.rcard img{width:100%;height:130px;object-fit:cover;object-position:top;display:block;background:#f4f4ef}
+.rcard .rb{padding:12px}.rcard .b{margin-top:6px;font-size:15px}
+.atag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:7px;padding:3px 8px}
+.hstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px}
+.hs{border:0;background:none;font:inherit;color:var(--tx);cursor:pointer;padding:12px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.hs b{font-size:24px;font-weight:900}.hs b.pc{color:var(--pri)}.hs b.org{color:var(--org)}.hs span{font-size:12px;color:var(--mu)}
+.alb2{display:block;width:100%;padding:0;overflow:hidden;text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+.alb2 .aimg{position:relative}.alb2 .aimg img{width:100%;height:190px;object-fit:cover;object-position:top;display:block;background:#f4f4ef}
+.alb2 .acnt{position:absolute;right:12px;bottom:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(17,24,39,.72);border-radius:8px;padding:4px 9px}
+.alb2 .abody{padding:14px 16px 16px}.alb2 .atitle{font-size:17px;font-weight:800;margin-top:6px}
+.alb2 .abtn{font-size:14px;font-weight:700;color:#fff;background:var(--pri);border-radius:10px;padding:8px 16px}
+.card.hstat>*{margin-top:0!important}
+.bkd .bki{width:40px;height:40px;margin:0 auto;border-radius:12px;background:var(--priS);color:var(--pri);display:grid;place-items:center}
