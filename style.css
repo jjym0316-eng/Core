@@ -425,3 +425,6 @@ nav.bot button.on{background:none;color:var(--pri)}
 .rls i{font-size:14px!important;font-weight:700;color:var(--tx)!important;opacity:.75}
 .rls .inp{font-size:17px;font-weight:800;color:var(--tx)}
 .rls .inp::placeholder{color:var(--tx);opacity:.38}
+@keyframes swR{from{transform:translateX(-28px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes swL{from{transform:translateX(28px);opacity:.4}to{transform:none;opacity:1}}
+.swR{animation:swR .24s ease-out}.swL{animation:swL .24s ease-out}
