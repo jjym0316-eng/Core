@@ -431,3 +431,9 @@ nav.bot button.on{background:none;color:var(--pri)}
 /* 글자 선택·복사 막기 (입력칸 제외) */
 html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* 워터마크: 화면 전체 대신 자료 위 귀퉁이에만 작고 옅게 */
+#wm{display:none!important}
+.wmw{position:relative;display:block}
+.wmst{position:absolute;right:4px;bottom:4px;width:120px;height:77px;background:var(--wmimg) center/contain no-repeat;opacity:.11;pointer-events:none;z-index:3}
+[data-theme=dark] .wmst{opacity:.13}
+#zoomer>.wmst{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:140px;height:90px;z-index:10002;opacity:.13}

@@ -480,10 +480,18 @@ A.blPick=({v})=>{S.f.bl_p=S.f.bl_p===v?'':v;render()};
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="250" height="160"><g transform="rotate(-24 125 80)" font-family="-apple-system,Pretendard,sans-serif" fill="#7a7f99"><g transform="translate(46 70) scale(.25)"><rect width="64" height="64" rx="18" fill="#7a7f99"/><path d="M43.5 21.5 A15 15 0 1 0 43.5 42.5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="32" r="5.2" fill="#fff"/></g><g fill="#fff" opacity=".9"><text x="66.6" y="80.6" font-size="11" font-weight="700">Core</text><text x="46.6" y="95.6" font-size="10">${t}</text></g><text x="66" y="80" font-size="11" font-weight="700">Core</text><text x="46" y="95" font-size="10">${t}</text></g></svg>`;
   return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'}
  function upd(){const u=S.user;const k=u?(u.id+'|'+u.name+'|'+(u.loginId||'')):'';if(k===wk)return;wk=k;
-  if(!u){if(wm)wm.style.display='none';return}
-  if(!wm){wm=document.createElement('div');wm.id='wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm)}
-  wm.style.display='';const T=tile(u.name,u.loginId);wm.style.backgroundImage=T+','+T}
- const _r=render;render=function(){_r();try{upd()}catch(e){}};
+  if(!u){document.documentElement.style.removeProperty('--wmimg');return}
+  document.documentElement.style.setProperty('--wmimg',tile(u.name,u.loginId))}
+ // 자료(앨범·운동 그림·운동 카드·영상) 위에만 귀퉁이에 작고 옅게 한 곳
+ const WSEL='.albview img,img.excard,video,.vcard iframe';
+ function stamp(host){if(host.querySelector(':scope>.wmst'))return;const i=document.createElement('i');i.className='wmst';i.setAttribute('aria-hidden','true');host.appendChild(i)}
+ function apply(){if(!S.user)return;
+  document.querySelectorAll('.exph.big').forEach(h=>{h.classList.add('wmw');stamp(h)});
+  document.querySelectorAll(WSEL).forEach(el=>{const p=el.parentElement;if(!p||p.classList.contains('wmw')&&p.dataset.wm)return;const w=document.createElement('span');w.className='wmw';w.dataset.wm='1';p.insertBefore(w,el);w.appendChild(el);stamp(w)});
+  const z=document.getElementById('zoomer');if(z){z.classList.add('wmz');stamp(z)}}
+ let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{apply()}catch(e){}})};
+ new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+ const _r=render;render=function(){_r();try{upd();apply()}catch(e){}};
  // 그림 길게 눌러 저장·공유 막기, 오른쪽 클릭 막기
  document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
  document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
