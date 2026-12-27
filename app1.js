@@ -76,7 +76,7 @@ A.theme=()=>{ls.set('core_theme',S.theme==='dark'?'light':'dark');applyTheme();r
 const themeBtn=()=>`<button class="ib" data-a="theme" title="화면 모드">${ic(S.theme==='dark'?'sun':'moon',18)}</button>`;
 
 // ================= 서버 통신 =================
-async function api(method,url,body){if(S.viewAs&&method!=='GET'&&!url.includes('/api/logout')&&!url.includes('/api/wiki'))throw new Error('회원 화면 미리보기에서는 저장되지 않아요. 관리자로 돌아가서 해주세요.');const o={method,headers:{}};if(TOK)o.headers['x-core-token']=TOK;if(body){o.headers['content-type']='application/json';o.body=JSON.stringify(body)}
+async function api(method,url,body){if(S.viewAs&&!S.members[S.viewAs]?.self&&method!=='GET'&&!url.includes('/api/logout')&&!url.includes('/api/wiki'))throw new Error('회원 화면 미리보기에서는 저장되지 않아요. 관리자로 돌아가서 해주세요.');const o={method,headers:{}};if(TOK)o.headers['x-core-token']=TOK;if(body){o.headers['content-type']='application/json';o.body=JSON.stringify(body)}
  let r;try{r=await fetch(API+url,o)}catch(e){throw new Error('인터넷 연결을 확인해주세요.')}let j=null;try{j=await r.json()}catch(e){}
  if(r.status===401&&TOK&&!url.includes('/api/login')){doLogout(j?.error||'다시 로그인해주세요.');throw new Error(j?.error||'로그인이 필요해요')}
  if(!r.ok)throw new Error(j?.error||'요청을 처리하지 못했어요.');return j}
@@ -147,7 +147,7 @@ A.login=()=>busy('login',async()=>{S.err='';S.loginMsg='';try{setTok(await api('
 async function loadMe(){if(!TOK){S.user=null;render();return}try{const r=await api('GET','/api/me');S.user=r.user;S.role=r.role;S.ai=r.ai;S.since=0;await sync();loadAiLeft();restoreNav()}catch(e){S.user=null}render()}
 
 // ================= 레이아웃 =================
-function previewBar(){if(!S.viewAs)return '';const m=S.members[S.viewAs];return `<div class="pvbar"><span>👀 <b>${esc(m?.name||'회원')}</b>님이 보는 화면 (미리보기)</span><span class="row nw" style="gap:6px">${members().length>1?`<button class="btn sm" data-a="viewAsPick">회원 바꾸기</button>`:''}<button class="btn sm pri" data-a="viewAsExit">관리자로</button></span></div>`}
+function previewBar(){if(!S.viewAs)return '';const m=S.members[S.viewAs];if(m?.self)return `<div class="pvbar"><span>🙋 <b>내 운동·식단</b> (나만 보기)</span><span class="row nw" style="gap:6px"><button class="btn sm pri" data-a="viewAsExit">관리자로</button></span></div>`;return `<div class="pvbar"><span>👀 <b>${esc(m?.name||'회원')}</b>님이 보는 화면 (미리보기)</span><span class="row nw" style="gap:6px">${members().length>1?`<button class="btn sm" data-a="viewAsPick">회원 바꾸기</button>`:''}<button class="btn sm pri" data-a="viewAsExit">관리자로</button></span></div>`}
 A.viewAs=({id})=>{const ms=members().filter(m=>m.role!=='admin');if(!ms.length)return toast('먼저 회원을 등록해주세요');if(id&&S.members[id])return startView(id);if(ms.length===1)return startView(ms[0].id);A.viewAsPick()};
 A.viewAsPick=()=>{const ms=members().sort((a,b)=>(a.name||'').localeCompare(b.name||''));openModal(()=>`${mh('어떤 회원 화면으로 볼까요?')}<div class="list">${ms.map(m=>`<div class="li tap" data-a="viewAsGo" data-id="${m.id}"><b class="grow">${esc(m.name)}</b>${stChip(m)}${ic('right',16)}</div>`).join('')}</div>`)};
 A.viewAsGo=({id})=>{closeModal();startView(id)};
@@ -186,7 +186,7 @@ function vMHome(){const m=me();const d=md(m.id);const nb=futureOf(m.id)[0];const
  if(done===ms.length&&!ls.get('core_cf_'+today())){ls.set('core_cf_'+today(),1);setTimeout(()=>{confetti();toast('오늘의 미션 완료! 정말 멋져요 🎉')},300)}
  const dd=nb?Math.round((parseD(nb.date)-parseD(today()))/864e5):null;const week=[...Array(7)].map((_,i)=>addDays(today(),i-6));
  const left=remaining(m);const albs=ALBUMS.filter(a=>['st_low','fr_up','sb_mob','fr_low'].includes(a.id));
- return `<div class="hband"><div class="hdate">${fmtD(today())}</div><h1>${esc(m.name)}님, ${greet()}<br>오늘도 가볍게 시작해 볼까요?</h1></div>
+ return `<div class="hband"><div class="hdate">${fmtD(today())}</div><h1>${esc(String(m.name||"").replace(/ \(나\)$/,""))}님, ${greet()}<br>오늘도 가볍게 시작해 볼까요?</h1></div>
  <div class="card hcard"><button class="hsearch" data-a="go" data-t="work" data-s="lib">${ic('search',18)}<span>운동 이름으로 운동 사전 찾기</span></button>
  <div class="qgrid">${QMENU.map(([l,ico,bg,fg,t,sb])=>`<button class="qi" data-a="go" data-t="${t}" data-s="${sb||''}"><span class="qic" style="background:${bg};color:${fg}">${QI(ico)}</span>${l}</button>`).join('')}</div></div>
  ${mPushPrompt()}${noticeStrip()}

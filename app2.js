@@ -282,7 +282,7 @@ A.ibDel=async({id})=>{if(!await ask('인바디 기록을 삭제할까요?','','�
 // ================= 관리자 =================
 function vAdmin(){const nav=[['home','대시보드','home'],['members','회원','users'],['book','예약','cal'],['content','콘텐츠','grid'],['settings','설정','gear']];
  const b={home:vAHome,members:vAMembers,book:vABook,content:vAContent,settings:vASettings}[S.tab]||vAHome;return shell(nav,b())}
-const members=()=>Object.values(S.members).filter(m=>m.role!=='admin');
+const members=()=>Object.values(S.members).filter(m=>m.role!=='admin'&&!m.self);
 const AICON={book:'📅',cancel:'✖️',change:'🔁',done:'✅',noshow:'⚠️',workout:'🏋️',meal:'🍽️',video:'🎬',inbody:'📊',routine:'✨',diet:'🥗',member:'👤'};
 function vAHome(){const ms=members();const act_=ms.filter(m=>mstate(m)==='active');const exp=ms.filter(m=>mstate(m)==='expired');const tb=S.bookings.filter(b=>b.date===today()).sort(byDT);const wk=S.bookings.filter(b=>b.status==='booked'&&b.date>=today()&&b.date<=addDays(today(),7)).length;const nv=S.formvids.filter(v=>v.status!=='reviewed').length;const low=act_.filter(m=>remaining(m)<=2&&(+m.total||0)>0);
  const af=S.sub.afeed||'all';const feed=S.activity.filter(a=>af==='all'||(af==='bk'?['book','cancel','change','done','noshow'].includes(a.kind):af==='wk'?['workout','routine'].includes(a.kind):['meal','diet','inbody','video'].includes(a.kind)));
@@ -587,7 +587,7 @@ const albSrc=n=>'album/'+n+'.webp?v='+(window.CORE_V||'');
 const QIP={cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',dumb:'M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12',bowl:'M3 11h18a9 9 0 0 1-18 0zM8 7c0-1 1-2 1-3M12 7c0-1 1-2 1-3',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5',flex:'M7 20l3-7 4 2 3 5M10 13l-2-4 5-1 3 3M11 4.5a1.5 1.5 0 1 0 0 .1',roll:'M3 9h14a3 3 0 0 1 0 6H3a3 3 0 0 1 0-6zM17 9a3 3 0 0 1 0 6',play:'M4 5h16v14H4zM10 9l5 3-5 3z',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'};
 const QI=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${QIP[k]}"/></svg>`;
 const QMENU=[['예약','cal','#E8EEFF','#2F6BFF','book'],['운동 기록','dumb','#FFF1E8','#E8590C','work','routine'],['식단','bowl','#E7F8F1','#0E9F6E','diet'],['인바디','chart','#F1EBFF','#7C3AED','me','info'],['운동 사전','book','#E6F6FB','#0284C7','work','lib'],['스트레칭','flex','#FFF6DB','#B7791F','video','a_stretch'],['폼롤러','roll','#FDECF3','#DB2777','video','a_foam'],['영상','play','#EEF1F5','#4B5563','video','exercise']];
-const AMENU=[['예약','cal','#E8EEFF','#2F6BFF','go','book'],['회원','users','#F1EBFF','#7C3AED','go','members'],['회원 등록','plus','#FFF1E8','#E8590C','memNew'],['회원 영상','play','#FDECF3','#DB2777','go','content','fv'],['운동 사전','book','#E6F6FB','#0284C7','go','content','lib'],['스트레칭','flex','#FFF6DB','#B7791F','go','content','stretch'],['공지','bell','#E7F8F1','#0E9F6E','go','content','notice'],['설정','gear','#EEF1F5','#4B5563','go','settings']];
+const AMENU=[['예약','cal','#E8EEFF','#2F6BFF','go','book'],['회원','users','#F1EBFF','#7C3AED','go','members'],['회원 등록','plus','#FFF1E8','#E8590C','memNew'],['내 운동·식단','dumb','#E7F8F1','#0E7A55','mySelf'],['회원 영상','play','#FDECF3','#DB2777','go','content','fv'],['운동 사전','book','#E6F6FB','#0284C7','go','content','lib'],['스트레칭','flex','#FFF6DB','#B7791F','go','content','stretch'],['공지','bell','#E7F8F1','#0E9F6E','go','content','notice'],['설정','gear','#EEF1F5','#4B5563','go','settings']];
 function albCol(a){const k=a.id.slice(0,2);return k==='fr'?['폼롤러','#2F6BFF','#E8EEFF','#2F6BFF']:k==='bd'||k==='sb'?['밴드','#B45309','#FFF3DB','#F59E0B']:['스트레칭','#0E7A55','#E7F8F1','#10B981']}
 function albTag(a){const [l,fg,bg]=albCol(a);return `<span class="atag" style="color:${fg};background:${bg}">${l}</span>`}
 const albBd=a=>`--bc:${albCol(a)[3]}`;
@@ -620,3 +620,6 @@ function openZoom(src){closeZoom();const z=document.createElement('div');z.id='z
  setTimeout(()=>{const h=z.querySelector('.zhint');if(h)h.style.opacity='0'},4000)}
 function closeZoom(){const z=document.getElementById('zoomer');if(z)z.remove()}
 {const _b=window.coreBack;window.coreBack=function(){if(document.getElementById('zoomer')){closeZoom();return true}return _b()}}
+
+// ---------- 관리자 본인용: 내 운동·식단 (AI 루틴·식단 분석을 직접 써보기) ----------
+A.mySelf=()=>busy('myself',async()=>{let id='me_'+S.user.id;if(!S.members[id]){const r=await api('POST','/api/admin/self',{});id=r.id||id;await sync()}if(!S.members[id])throw new Error('잠시 후 다시 시도해주세요.');startView(id);setTimeout(()=>toast('내 운동·식단 공간이에요. 여기서 만든 루틴·식단은 나만 봐요'),50)});
