@@ -437,3 +437,10 @@ input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;us
 .wmst{position:absolute;right:4px;bottom:4px;width:120px;height:77px;background:var(--wmimg) center/contain no-repeat;opacity:.11;pointer-events:none;z-index:3}
 [data-theme=dark] .wmst{opacity:.13}
 #zoomer>.wmst{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:140px;height:90px;z-index:10002;opacity:.13}
+/* 운동 사전: 즐겨찾기 · 최근 본 */
+.exqs{display:flex;flex-direction:column;gap:8px;margin:4px 0 2px}
+.exqr{display:flex;align-items:center;gap:8px;min-width:0}
+.exql{flex:none;font-size:12px;font-weight:800;color:var(--sub)}
+.exqc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.exqc::-webkit-scrollbar{display:none}
+.exq{flex:none;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.exfav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
