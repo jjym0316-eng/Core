@@ -283,7 +283,7 @@ A.ibDel=async({id})=>{if(!await ask('인바디 기록을 삭제할까요?','','�
 function vAdmin(){const nav=[['home','대시보드','home'],['members','회원','users'],['book','예약','cal'],['content','콘텐츠','grid'],['settings','설정','gear']];
  const b={home:vAHome,members:vAMembers,book:vABook,content:vAContent,settings:vASettings}[S.tab]||vAHome;return shell(nav,b())}
 const members=()=>Object.values(S.members).filter(m=>m.role!=='admin'&&!m.self);
-const AICON={book:'📅',cancel:'✖️',change:'🔁',done:'✅',noshow:'⚠️',workout:'🏋️',meal:'🍽️',video:'🎬',inbody:'📊',routine:'✨',diet:'🥗',member:'👤'};
+const AICON={book:'📅',cancel:'✖️',change:'🔁',done:'✅',noshow:'⚠️',workout:'🏋️',meal:'🍽️',video:'🎬',inbody:'📊',routine:'✨',diet:'🥗',member:'👤',login:'🔐'};
 function vAHome(){const ms=members();const act_=ms.filter(m=>mstate(m)==='active');const exp=ms.filter(m=>mstate(m)==='expired');const tb=S.bookings.filter(b=>b.date===today()).sort(byDT);const wk=S.bookings.filter(b=>b.status==='booked'&&b.date>=today()&&b.date<=addDays(today(),7)).length;const nv=S.formvids.filter(v=>v.status!=='reviewed').length;const low=act_.filter(m=>remaining(m)<=2&&(+m.total||0)>0);
  const af=S.sub.afeed||'all';const feed=S.activity.filter(a=>af==='all'||(af==='bk'?['book','cancel','change','done','noshow'].includes(a.kind):af==='wk'?['workout','routine'].includes(a.kind):['meal','diet','inbody','video'].includes(a.kind)));
  const tcnt=tb.filter(b=>b.status!=='noshow').length;
@@ -425,7 +425,7 @@ function vASettings(){const st=S.settings;const a=me();return `<h1>설정</h1>${
  <div class="card"><h3>로고</h3><div class="row">${LOGO(60)}<span class="word" style="font-size:34px">Core</span></div><p class="xs muted">Core = 몸의 중심(코어) + 우리 센터의 중심. 'C' 모양의 원판 안에 중심점을 담았어요.</p></div>
  <button class="btn ghost full" data-a="logout">${ic('out',16)} 로그아웃</button>`}
 // ---- 아이폰 알림 (웹 푸시) ----
-const NCATS=[['video','🎬 회원 영상 (업로드·답글)'],['book','📅 예약'],['cancel','✖️ 예약 취소'],['change','🔁 예약 변경'],['rereg','👤 재등록'],['workout','🏋️ 운동 기록·루틴'],['meal','🍽️ 식단 사진·기록'],['inbody','📊 인바디 업로드']];
+const NCATS=[['video','🎬 회원 영상 (업로드·답글)'],['book','📅 예약'],['cancel','✖️ 예약 취소'],['change','🔁 예약 변경'],['rereg','👤 재등록'],['workout','🏋️ 운동 기록·루틴'],['meal','🍽️ 식단 사진·기록'],['inbody','📊 인바디 업로드'],['login','🔐 다른 기기 로그인']];
 const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
